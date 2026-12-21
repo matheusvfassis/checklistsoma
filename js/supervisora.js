@@ -212,7 +212,17 @@ async function pintarConferencia() {
     : '<div class="msg ok"><strong>Nenhuma inconsistência nos horímetros.</strong>'
       + '<div>Encadeados, sem buraco nem sobreposição.</div></div>';
 
-  $('#problemas').innerHTML = avisoChecklist + avisoHorimetro;
+  /* pendência que o operador diz resolvida: a manutenção confere
+     e arquiva o cartão. O app não arquiva nada sozinho.          */
+  const resolvidas = checklists.flatMap((c) => (c.pend || [])
+    .filter((p) => p.r === 'r')
+    .map((p) => `${nomeMaquina(c.maquina)} · ${brData(c.data)} · ${p.t}`));
+  const avisoPend = resolvidas.length
+    ? `<div class="msg ok"><strong>${resolvidas.length} pendência(s) que o operador diz resolvida(s) — conferir e arquivar no Trello:</strong>`
+      + resolvidas.map((t) => `<div>${esc(t)}</div>`).join('') + '</div>'
+    : '';
+
+  $('#problemas').innerHTML = avisoChecklist + avisoPend + avisoHorimetro;
 
   const suspeitos = new Map(problemas.map((p) => [p.id, p.tipo]));
   const cabecalho = '<tr>' + COLUNAS.map((c) => `<th>${c.titulo}</th>`).join('') + '</tr>';

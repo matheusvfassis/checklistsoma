@@ -11,6 +11,7 @@ import { ligarTelaMaquinas, pintarMaquinas } from './telaMaquinas.js';
 import { ligarTelaChecklist, abrirChecklist } from './telaChecklist.js';
 import { ligarEntrega, abrirEntrega } from './entrega.js';
 import { iniciarSupervisora, pararTudo } from './supervisora.js';
+import { atualizarPendencias } from './pendencias.js';
 
 const $ = (s) => document.querySelector(s);
 const TELAS = ['#tela-inicio', '#tela-maquinas', '#tela-checklist',
@@ -130,6 +131,9 @@ async function entrarComo(perfil, guardando = true) {
 }
 
 async function iniciar() {
+  /* lista de pendências da manutenção: baixa em segundo plano */
+  atualizarPendencias();
+
   for (const b of document.querySelectorAll('[data-perfil]')) {
     b.addEventListener('click', () => {
       if (b.dataset.perfil === 'supervisora') pedirSupervisora();

@@ -4,7 +4,7 @@
 
 /* troque o número quando mudar formulário ou formato de dados:
    força cada celular a descartar a versão antiga do cache      */
-const CACHE = 'controle-operacao-v3';
+const CACHE = 'controle-operacao-v4';
 
 const ARQUIVOS = [
   './',
@@ -29,6 +29,7 @@ const ARQUIVOS = [
   './js/telaChecklist.js',
   './js/telaMaquinas.js',
   './js/xlsxgen.js',
+  './js/pendencias.js',
   './icons/icone-192.png',
   './icons/icone-512.png',
 ];
@@ -56,6 +57,9 @@ self.addEventListener('activate', (ev) => {
 
 self.addEventListener('fetch', (ev) => {
   if (ev.request.method !== 'GET') return;
+  /* a lista de pendências vai sempre direto à rede: o app guarda
+     a cópia dele, e o cache não pode acumular uma por "?t="      */
+  if (new URL(ev.request.url).pathname.endsWith('/pendencias.json')) return;
 
   ev.respondWith(
     caches.match(ev.request).then((guardado) => {

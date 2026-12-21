@@ -1,0 +1,255 @@
+{
+    "versao":  "2026-12-21T13:46",
+    "gerado":  "21/12/2026 13:46",
+    "perguntar":  "semana",
+    "maquinas":  {
+                     "TE03":  [
+                                  {
+                                      "c":  "g0qIXp6j",
+                                      "t":  "Sem cinto de segurança"
+                                  },
+                                  {
+                                      "c":  "5Hw2K5Z7",
+                                      "t":  "Limpador do parabrisa sem funcionamento"
+                                  },
+                                  {
+                                      "c":  "E5xbUfE4",
+                                      "t":  "Sem proteção dos pistões da lâmina"
+                                  },
+                                  {
+                                      "c":  "uF5Q3WNa",
+                                      "t":  "Banco rasgado"
+                                  },
+                                  {
+                                      "c":  "n2mlxJjN",
+                                      "t":  "Guarda pó quebrado"
+                                  },
+                                  {
+                                      "c":  "L3d4nfH8",
+                                      "t":  "Porta lado direito estragada/enferrujada"
+                                  },
+                                  {
+                                      "c":  "pRYU4aIw",
+                                      "t":  "Falta escada do lado esquerdo"
+                                  },
+                                  {
+                                      "c":  "ZafOdh1w",
+                                      "t":  "Material rodante condenado"
+                                  }
+                              ],
+                     "TEA279":  [
+                                    {
+                                        "c":  "YYBODAIT",
+                                        "t":  "Suporte das mangueiras da lâmina soltou"
+                                    },
+                                    {
+                                        "c":  "YEZ7xVYk",
+                                        "t":  "Falta proteção dos pistões da lâmina"
+                                    },
+                                    {
+                                        "c":  "Zd7i6mZF",
+                                        "t":  "Palheta do limpador de parabrisa está estragada"
+                                    },
+                                    {
+                                        "c":  "Tb1RJwYL",
+                                        "t":  "Rodante em condições normais (operar até a destruição) - Pino e bucha já virados"
+                                    },
+                                    {
+                                        "c":  "U4Y80sg2",
+                                        "t":  "Lâmina levantando sozinha por folga no joystick"
+                                    },
+                                    {
+                                        "c":  "nBgvyn8J",
+                                        "t":  "2 bicos graxeira da lâmina entupidos"
+                                    },
+                                    {
+                                        "c":  "CJsMEPaS",
+                                        "t":  "Falta parafuso da porta de proteção do radiador"
+                                    }
+                                ],
+                     "TEA340":  [
+                                    {
+                                        "c":  "ydqlBI3w",
+                                        "t":  "Abraçadeira proteção do pistão"
+                                    },
+                                    {
+                                        "c":  "pttaH278",
+                                        "t":  "Rodante com desgastes"
+                                    },
+                                    {
+                                        "c":  "PzxCTUU6",
+                                        "t":  "Perdeu o pino do rabicho"
+                                    }
+                                ],
+                     "EH05":  [
+                                  {
+                                      "c":  "IVZxstqK",
+                                      "t":  "Camera de ré embassada"
+                                  },
+                                  {
+                                      "c":  "USRfFSIJ",
+                                      "t":  "Macha na lataria, tampa do lado direito"
+                                  },
+                                  {
+                                      "c":  "aYFnsf6K",
+                                      "t":  "Amassados e arranhados na lataria"
+                                  },
+                                  {
+                                      "c":  "yRSsxMLk",
+                                      "t":  "Parabrisa manchado"
+                                  }
+                              ],
+                     "EH09":  [
+                                  {
+                                      "c":  "akZChz0K",
+                                      "t":  "Arranhado na traseira do lado direito"
+                                  },
+                                  {
+                                      "c":  "cNgrlOPA",
+                                      "t":  "Amassado na frente da cabine"
+                                  },
+                                  {
+                                      "c":  "NGqgW7Aj",
+                                      "t":  "Sem extintor de incêndio"
+                                  },
+                                  {
+                                      "c":  "UJf6MrUm",
+                                      "t":  "Sapata da esteira quebrada"
+                                  },
+                                  {
+                                      "c":  "B0tDHNrl",
+                                      "t":  "Borracha da porta solta"
+                                  },
+                                  {
+                                      "c":  "6u9sDjTk",
+                                      "t":  "Jogo de concha"
+                                  }
+                              ],
+                     "EP02":  [
+                                  {
+                                      "c":  "BHfWbopO",
+                                      "t":  "Marcador de combustível não funciona"
+                                  },
+                                  {
+                                      "c":  "U0eGUkEE",
+                                      "t":  "Buzina falhando"
+                                  },
+                                  {
+                                      "c":  "6lYfyb5z",
+                                      "t":  "Avaria na pintura traseira direita"
+                                  },
+                                  {
+                                      "c":  "liP1R8Hi",
+                                      "t":  "Tapete do assoalho rasgou"
+                                  },
+                                  {
+                                      "c":  "ascg6wix",
+                                      "t":  "Arranhado na lataria"
+                                  },
+                                  {
+                                      "c":  "sCKXA8mm",
+                                      "t":  "Freio falhando"
+                                  },
+                                  {
+                                      "c":  "Vdx8BCZm",
+                                      "t":  "Faróis dianteiros queimados"
+                                  }
+                              ],
+                     "PP01":  [
+                                  {
+                                      "c":  "otmkg0Vw",
+                                      "t":  "Falta escada do lado direito"
+                                  },
+                                  {
+                                      "c":  "tywm0gw9",
+                                      "t":  "Sem extintor"
+                                  },
+                                  {
+                                      "c":  "pT7CPte5",
+                                      "t":  "Banco batendo seco"
+                                  },
+                                  {
+                                      "c":  "VIDBh5Ke",
+                                      "t":  "Apoio de braço quebrado lado direto"
+                                  },
+                                  {
+                                      "c":  "eJF8TbLq",
+                                      "t":  "Farol dianteiro direito queimado"
+                                  }
+                              ],
+                     "RE01":  [
+                                  {
+                                      "c":  "PkbeClgJ",
+                                      "t":  "Luz de freio lado direito queimada"
+                                  },
+                                  {
+                                      "c":  "VfixKgJP",
+                                      "t":  "Trocar filtro de ar condicionado externo"
+                                  },
+                                  {
+                                      "c":  "LJyrnjM8",
+                                      "t":  "Soldar a concha"
+                                  }
+                              ],
+                     "TP44":  [
+                                  {
+                                      "c":  "7i1u8l2E",
+                                      "t":  "Cabo do acelerador está adaptado (antigo que arrebentou)"
+                                  },
+                                  {
+                                      "c":  "6zuXFwpZ",
+                                      "t":  "Foi feito pedido do alarme de ré e faróis que precisa trocar"
+                                  },
+                                  {
+                                      "c":  "LTZLp7SR",
+                                      "t":  "Não tem cinto de segurança"
+                                  },
+                                  {
+                                      "c":  "YWnGEGt3",
+                                      "t":  "Vazamento de óleo hidráulico na traseira"
+                                  },
+                                  {
+                                      "c":  "1d8Le4fG",
+                                      "t":  "Marcador de combustível com defeito"
+                                  },
+                                  {
+                                      "c":  "BDQn5gm9",
+                                      "t":  "Escada torta"
+                                  },
+                                  {
+                                      "c":  "DRRekpUm",
+                                      "t":  "Precisa trocar manopla do acelerador e do câmbio de marcha"
+                                  },
+                                  {
+                                      "c":  "M8Heu4dM",
+                                      "t":  "Vazamento nos pistões do hidráulico"
+                                  },
+                                  {
+                                      "c":  "kejuC7Ny",
+                                      "t":  "Ressolar pneus dianteiros"
+                                  },
+                                  {
+                                      "c":  "8Ra5DGpN",
+                                      "t":  "Trocar alavanca da tomada de força"
+                                  },
+                                  {
+                                      "c":  "af1HlagR",
+                                      "t":  "Vibração ao sair"
+                                  },
+                                  {
+                                      "c":  "HDStwghk",
+                                      "t":  "Escapamento rachado"
+                                  }
+                              ],
+                     "TP52":  [
+                                  {
+                                      "c":  "nLswyamj",
+                                      "t":  "Sem extintor"
+                                  },
+                                  {
+                                      "c":  "rBFDX47w",
+                                      "t":  "Alarme de ré ligado direto"
+                                  }
+                              ]
+                 }
+}

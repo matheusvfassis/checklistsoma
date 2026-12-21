@@ -86,9 +86,19 @@ export function empacotar(registros, checklists = []) {
   /* os refs dos nomes dos itens precisam entrar no dicionário
      ANTES de ele ser serializado — senão os nomes não viajam  */
   const refsItens = itens.map(ref).join(',');
+
+  /* 5ª parte: respostas às pendências da manutenção, uma por
+     linha (checklist, cartão, texto, resposta c/r/n). Leitor
+     antigo só lê as 4 primeiras partes e ignora esta.          */
+  const linhasPend = checklists.flatMap((c) => (c.pend || [])
+    .filter((p) => p && p.c && /^[crn]$/.test(p.r))
+    .map((p) => [c.id, ref(p.c), ref(p.t), p.r].join(',')));
+
   const dicionario = termos.map(esc).join(',');
 
-  const corpo = [dicionario, linhas.join('~'), refsItens, linhasChecklist.join('~')].join('#');
+  const partesCorpo = [dicionario, linhas.join('~'), refsItens, linhasChecklist.join('~')];
+  if (linhasPend.length) partesCorpo.push(linhasPend.join('~'));
+  const corpo = partesCorpo.join('#');
 
   /* corta em pedaços do mesmo tamanho; quem recebe junta tudo
      antes de ler, então o corte pode cair em qualquer lugar    */
@@ -109,11 +119,12 @@ function lerDicionario(corpo) {
     registros: partes[1] || '',
     itens: partes[2] || '',
     checklists: partes[3] || '',
+    pendencias: partes[4] || '',
   };
 }
 
 function lerS2ouS3(corpo) {
-  const { termos, registros, itens, checklists } = lerDicionario(corpo);
+  const { termos, registros, itens, checklists, pendencias } = lerDicionario(corpo);
   const termo = (c) => (c === '' || c === undefined ? '' : (termos[parseInt(c, 36)] ?? ''));
 
   const regs = registros.split('~').map((txt) => {
@@ -163,6 +174,15 @@ function lerS2ouS3(corpo) {
       entregue: true,
     };
   }).filter(Boolean);
+
+  /* respostas às pendências: penduradas no checklist de origem */
+  const porId = new Map(chks.map((c) => [c.id, c]));
+  for (const txt of pendencias ? pendencias.split('~') : []) {
+    const [cid, cartao, texto, r] = txt.split(',');
+    const c = porId.get(cid);
+    if (!c || !/^[crn]$/.test(r || '')) continue;
+    (c.pend = c.pend || []).push({ c: termo(cartao), t: termo(texto), r });
+  }
 
   return { registros: regs, checklists: chks };
 }

@@ -80,7 +80,16 @@ export const COLUNAS_CHECKLIST = [
   })),
   { titulo: 'Não conformidades',   campo: 'naoConformidades', tipo: 'texto', largura: 50 },
   { titulo: 'Observações gerais',  campo: 'obsGerais',        tipo: 'texto', largura: 40 },
+  /* respostas às pendências do Trello: "texto [cartão]: Continua | …"
+     O código do cartão entre colchetes é o que a página de
+     liberação de máquinas usa para achar o cartão.               */
+  { titulo: 'Pendências (manutenção)', campo: 'pendencias', tipo: 'texto', largura: 60 },
 ];
+
+const ROTULO_PEND = { c: 'Continua', r: 'Resolvido', n: 'Não sei' };
+export const textoPendencias = (c) => (c.pend || [])
+  .filter((p) => ROTULO_PEND[p.r])
+  .map((p) => `${p.t} [${p.c}]: ${ROTULO_PEND[p.r]}`).join(' | ');
 
 const horaDoChecklist = (c) => {
   if (!c.criadoEm) return '';
@@ -104,6 +113,7 @@ export function paraPlanilhaChecklist(checklists) {
         naoConformidades: naoConformidades(c)
           .map(({ item, obs }) => `${item}: ${obs}`).join(' | '),
         obsGerais: c.obsGerais || '',
+        pendencias: textoPendencias(c),
       };
       for (const item of ITENS_CHECKLIST) {
         linha['item:' + item] = (c.itens && c.itens[item]) === 'nc' ? 'N/C' : 'OK';

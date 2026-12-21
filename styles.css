@@ -163,6 +163,18 @@ select:disabled { background-color: var(--fundo); color: var(--tinta-fraca); }
 .item-checklist .obs-item { margin-top: 8px; }
 
 .marcacao { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.marcacao.tres { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.marcacao.tres span { padding: 10px 4px; font-size: 15px; }
+.marcacao .r-c input:checked + span { background: var(--erro); border-color: var(--erro); }
+.marcacao .r-r input:checked + span { background: var(--ok); border-color: var(--ok); }
+.marcacao .r-n input:checked + span { background: var(--tinta-fraca); border-color: var(--tinta-fraca); }
+/* pendências da manutenção, no topo do checklist */
+#pendencias-checklist .secao-checklist { margin-top: 8px; }
+.item-pendencia { border-left: 5px solid var(--aviso); }
+.item-pendencia.so-leitura { padding: 8px 12px; }
+.item-pendencia.so-leitura .nome { margin-bottom: 0; font-weight: 500; }
+.pend-intro { margin: 0 0 10px; font-size: 15px; color: var(--tinta-fraca); }
+.pend-depois { margin: 14px 0 0; font-weight: 600; color: var(--azul-escuro); }
 .marcacao label { position: relative; display: block; }
 .marcacao input { position: absolute; opacity: 0; width: 0; height: 0; }
 .marcacao span {

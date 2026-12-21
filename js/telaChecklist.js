@@ -14,6 +14,7 @@ import { validarChecklist } from './checklist.js';
 import { dataLocal, turnoDe, idDoTurno } from './turno.js';
 import { nomeMaquina } from './planilha.js';
 import { esc } from './texto.js';
+import { RESPOSTAS, pendenciasDoChecklist, marcarRespondida, atualizarPendencias } from './pendencias.js';
 
 const $ = (s) => document.querySelector(s);
 const brData = (iso) => (iso || '').split('-').reverse().join('/');
@@ -27,6 +28,56 @@ const novoId = () =>
 const form = $('#form-checklist');
 let maquinaId = null;
 let aoSair = null;
+/* pendências da máquina aberta: { itens, perguntar, versao, gerado } */
+let pend = { itens: [], perguntar: false };
+
+/* ---------- pendências da manutenção, no topo ---------- */
+function montarPendencias() {
+  const alvo = $('#pendencias-checklist');
+  alvo.innerHTML = '';
+  alvo.hidden = !pend.itens.length;
+  if (!pend.itens.length) return;
+
+  const titulo = document.createElement('h3');
+  titulo.className = 'secao-checklist';
+  titulo.textContent = `Pendências desta máquina (${pend.itens.length})`;
+  alvo.append(titulo);
+
+  const intro = document.createElement('p');
+  intro.className = 'pend-intro';
+  intro.textContent = pend.perguntar
+    ? 'Problemas já registrados na manutenção. Olhe a máquina e responda cada um.'
+    : 'Já conferidas nesta semana. Se alguma mudou, escreva em Observações gerais.';
+  alvo.append(intro);
+
+  pend.itens.forEach((p, n) => {
+    const div = document.createElement('div');
+    div.className = 'item-checklist item-pendencia' + (pend.perguntar ? '' : ' so-leitura');
+    div.dataset.cartao = p.c;
+    div.innerHTML = `<span class="nome">${esc(p.t)}</span>`
+      + (pend.perguntar
+        ? '<div class="marcacao tres">'
+          + RESPOSTAS.map(([v, rot]) =>
+            `<label class="r-${v}"><input type="radio" name="pend${n}" value="${v}"><span>${rot}</span></label>`).join('')
+          + '</div>'
+        : '');
+    div.addEventListener('change', () => { div.classList.remove('pendente'); atualizarProgresso(); });
+    alvo.append(div);
+  });
+
+  const depois = document.createElement('p');
+  depois.className = 'pend-intro pend-depois';
+  depois.textContent = 'Abaixo, o checklist de sempre: aponte só o que for NOVO.';
+  alvo.append(depois);
+}
+
+function coletarPendencias() {
+  if (!pend.perguntar) return [];
+  return [...document.querySelectorAll('#pendencias-checklist .item-pendencia')].map((div) => {
+    const r = div.querySelector('input[type=radio]:checked');
+    return { c: div.dataset.cartao, t: div.querySelector('.nome').textContent, r: r ? r.value : '' };
+  });
+}
 
 /* ---------- montagem dos itens ---------- */
 function montarItens() {
@@ -71,13 +122,14 @@ function montarItens() {
 /* O checklist tem três telas de rolagem. Sem isto, só rolando
    até o fim para descobrir quanto falta.                      */
 function atualizarProgresso() {
-  const itens = [...document.querySelectorAll('#itens-checklist .item-checklist')];
+  /* as pendências a responder contam junto com os itens */
+  const itens = [...document.querySelectorAll('#itens-checklist .item-checklist, #pendencias-checklist .item-pendencia:not(.so-leitura)')];
   const marcados = itens.filter((d) => d.querySelector('input[type=radio]:checked')).length;
   const completo = marcados === itens.length;
   const alvo = $('#checklist-progresso');
   alvo.textContent = completo
     ? `${itens.length} de ${itens.length} — pode salvar`
-    : `${marcados} de ${itens.length} itens marcados`;
+    : `${marcados} de ${itens.length} marcados`;
   alvo.classList.toggle('completo', completo);
 }
 
@@ -117,6 +169,8 @@ async function salvar(ev) {
   $('#mensagens-checklist').innerHTML = '';
 
   const marcacoes = coletar();
+  const respostas = coletarPendencias();
+  const semResposta = respostas.filter((p) => !p.r);
   const checklist = {
     id: novoId(),
     data: dataLocal(),
@@ -129,10 +183,24 @@ async function salvar(ev) {
     criadoEm: new Date().toISOString(),
     entregue: false,
   };
+  if (respostas.length) { checklist.pend = respostas; checklist.pendVer = pend.versao; }
 
   const { erros } = validarChecklist(checklist);
+  if (semResposta.length) {
+    erros.unshift(semResposta.length === 1
+      ? `Responda a pendência do topo: ${semResposta[0].t}.`
+      : `Responda as ${semResposta.length} pendências do topo.`);
+  }
   if (erros.length) {
-    const primeiro = marcarPendentes(marcacoes);
+    /* a primeira que falta, de cima para baixo: pendências antes */
+    let primeiro = null;
+    for (const div of document.querySelectorAll('#pendencias-checklist .item-pendencia:not(.so-leitura)')) {
+      const falta = !div.querySelector('input[type=radio]:checked');
+      div.classList.toggle('pendente', falta);
+      if (falta && !primeiro) primeiro = div;
+    }
+    const primeiroItem = marcarPendentes(marcacoes);
+    primeiro = primeiro || primeiroItem;
     mostrar('erro', 'Falta corrigir:', erros);
     (primeiro || $('#mensagens-checklist')).scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
@@ -140,6 +208,7 @@ async function salvar(ev) {
 
   await db.salvarChecklist(checklist);
   await db.guardar('ultimoOperador', checklist.operador);
+  if (respostas.length) await marcarRespondida(maquinaId, pend.versao);
   aoSair({ maquina: maquinaId, hIni: checklist.hIni });
 }
 
@@ -159,6 +228,11 @@ export async function abrirChecklist(id) {
     div.querySelector('.obs-item').hidden = true;
   }
   $('#mensagens-checklist').innerHTML = '';
+  /* mostra a lista guardada na hora; se houver rede, a nova vale
+     no próximo checklist (ninguém espera download no campo)    */
+  pend = await pendenciasDoChecklist(id);
+  montarPendencias();
+  atualizarPendencias();
   atualizarProgresso();
   $('#checklist-maquina').textContent = nomeMaquina(id);
 

@@ -2,8 +2,11 @@
    contraste alto, alvo de toque grande, nada de cinza claro. */
 
 :root {
-  --azul: #2F5597;
-  --azul-escuro: #1F3A68;
+  /* verde SOMA: o claro é o do logo; os escuros garantem leitura no sol */
+  --azul: #3D7A26;
+  --azul-escuro: #2A5719;
+  --soma: #9FCB3F;
+  --soma-fundo: #EEF6E4;
   --tinta: #14181F;
   --tinta-fraca: #5A6472;
   --linha: #C9D1DC;
@@ -29,8 +32,9 @@ body {
 }
 
 #topo {
-  background: var(--azul);
-  color: #fff;
+  background: #fff;
+  color: var(--azul-escuro);
+  border-bottom: 5px solid var(--soma);
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
   padding-bottom: 14px;
   display: flex;
@@ -41,7 +45,12 @@ body {
   top: 0;
   z-index: 10;
 }
-#topo h1 { font-size: 18px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+#topo h1 { font-size: 16px; margin: 0; font-weight: 700; letter-spacing: .2px; flex: 1; line-height: 1.2; }
+#topo .logo { height: 38px; width: auto; display: block; flex: none; }
+#topo .link { color: var(--azul); font-weight: 600; }
+#topo { padding-left: 12px; padding-right: 8px; gap: 10px; }
+#topo .link { padding: 10px 6px; }
+@media (max-width: 340px) { #topo .logo { height: 32px; } #topo h1 { font-size: 14px; } }
 
 main { padding: 16px; max-width: 760px; margin: 0 auto; }
 .tela { display: block; }
@@ -100,7 +109,7 @@ select:disabled { background-color: var(--fundo); color: var(--tinta-fraca); }
 .modo-finalizar {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
   padding: 12px 14px; margin-bottom: 16px;
-  background: #EAF0FA; border-left: 5px solid var(--azul);
+  background: var(--soma-fundo); border-left: 5px solid var(--azul);
   border-radius: var(--raio); color: var(--azul-escuro); font-weight: 600;
 }
 .modo-finalizar .link { color: var(--azul); display: inline; width: auto; padding: 6px; }
@@ -115,7 +124,7 @@ select:disabled { background-color: var(--fundo); color: var(--tinta-fraca); }
 .maquina span { color: var(--tinta-fraca); font-size: 13px; line-height: 1.25; display: block; }
 .maquina.liberada { border-color: var(--ok); }
 .maquina.liberada span { color: var(--ok); font-weight: 600; }
-.maquina.com-aberto { border-color: var(--azul); background: #EAF0FA; }
+.maquina.com-aberto { border-color: var(--azul); background: var(--soma-fundo); }
 .maquina.com-aberto span { color: var(--azul-escuro); font-weight: 600; }
 
 /* barra com a máquina escolhida, e o caminho de volta */
@@ -174,7 +183,14 @@ select:disabled { background-color: var(--fundo); color: var(--tinta-fraca); }
 .item-pendencia.so-leitura { padding: 8px 12px; }
 .item-pendencia.so-leitura .nome { margin-bottom: 0; font-weight: 500; }
 .pend-intro { margin: 0 0 10px; font-size: 15px; color: var(--tinta-fraca); }
-.pend-depois { margin: 14px 0 0; font-weight: 600; color: var(--azul-escuro); }
+.pend-depois {
+  margin: 18px 0 4px; padding: 14px 16px;
+  background: var(--azul); color: #fff;
+  border-radius: var(--raio); font-size: 17px; font-weight: 600; line-height: 1.35;
+  display: flex; gap: 10px; align-items: center;
+}
+.pend-depois .seta { font-size: 24px; line-height: 1; flex: none; }
+.pend-depois strong { color: var(--soma); font-weight: 800; letter-spacing: .3px; }
 .marcacao label { position: relative; display: block; }
 .marcacao input { position: absolute; opacity: 0; width: 0; height: 0; }
 .marcacao span {
@@ -196,7 +212,7 @@ input.errado { border-color: var(--erro); background: var(--erro-fundo); }
   border-radius: var(--raio);
   font-size: 15px;
 }
-.dica { background: #EAF0FA; color: var(--azul-escuro); }
+.dica { background: var(--soma-fundo); color: var(--azul-escuro); }
 .conta { background: var(--ok-fundo); color: var(--ok); font-weight: 600; }
 
 /* ---------- botões ---------- */
@@ -340,7 +356,7 @@ textarea:focus { outline: none; border-color: var(--azul); }
 #camera { width: 100%; border-radius: var(--raio); background: #000; display: block; margin-bottom: 12px; }
 .progresso {
   padding: 14px; margin-bottom: 14px;
-  background: #EAF0FA; border-left: 5px solid var(--azul);
+  background: var(--soma-fundo); border-left: 5px solid var(--azul);
   border-radius: var(--raio); font-weight: 600; color: var(--azul-escuro);
 }
 .recibo { margin-top: 16px; }

@@ -66,8 +66,13 @@ function montarPendencias() {
   });
 
   const depois = document.createElement('p');
-  depois.className = 'pend-intro pend-depois';
-  depois.textContent = 'Abaixo, o checklist de sempre: aponte só o que for NOVO.';
+  depois.className = 'pend-depois';
+  const seta = document.createElement('span');
+  seta.className = 'seta'; seta.setAttribute('aria-hidden', 'true'); seta.textContent = '⬇';
+  const txt = document.createElement('span');
+  const forte = document.createElement('strong'); forte.textContent = 'NOVO';
+  txt.append('Abaixo, o checklist de sempre: aponte só o que for ', forte, '.');
+  depois.append(seta, txt);
   alvo.append(depois);
 }
 

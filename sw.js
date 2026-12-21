@@ -4,7 +4,7 @@
 
 /* troque o número quando mudar formulário ou formato de dados:
    força cada celular a descartar a versão antiga do cache      */
-const CACHE = 'controle-operacao-v4';
+const CACHE = 'controle-operacao-v5';
 
 const ARQUIVOS = [
   './',
@@ -32,6 +32,7 @@ const ARQUIVOS = [
   './js/pendencias.js',
   './icons/icone-192.png',
   './icons/icone-512.png',
+  './icons/logo-soma.png',
 ];
 
 self.addEventListener('install', (ev) => {

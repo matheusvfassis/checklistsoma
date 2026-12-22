@@ -5,13 +5,13 @@
 <!-- Tudo vem da própria origem: nenhum script, estilo ou imagem
      externa. Sem 'unsafe-inline' em script, então HTML injetado
      por um texto malicioso não executa nem que passe pelo escape.
-     connect-src 'self' significa que o app não consegue mandar
-     dado para lugar nenhum — nem se alguém conseguir injetar. -->
+     connect-src: além da própria origem, o app só consegue mandar
+     dado para o Google Apps Script (planilha da SOMA).        -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   img-src 'self' data: blob:;
   media-src 'self' blob:;
-  connect-src 'self';
+  connect-src 'self' https://script.google.com https://script.googleusercontent.com;
   object-src 'none';
   base-uri 'none';
   form-action 'none'">
@@ -28,6 +28,18 @@
 </header>
 
 <main>
+
+<!-- ============ envio automático ============ -->
+<div id="envio" class="envio" hidden>
+  <span id="envio-texto" aria-live="polite"></span>
+  <button type="button" id="envio-agora" class="secundario" hidden>Enviar agora</button>
+  <div id="envio-ativar" hidden>
+    <form id="envio-form">
+      <input type="text" id="envio-codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código de envio" aria-label="Código de envio">
+      <button type="submit" class="secundario">Ativar</button>
+    </form>
+  </div>
+</div>
 
 <!-- ============ primeira abertura ============ -->
 <section id="tela-inicio" class="tela">

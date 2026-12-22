@@ -12,6 +12,7 @@ import { ligarTelaChecklist, abrirChecklist } from './telaChecklist.js';
 import { ligarEntrega, abrirEntrega } from './entrega.js';
 import { iniciarSupervisora, pararTudo } from './supervisora.js';
 import { atualizarPendencias } from './pendencias.js';
+import { iniciarEnvio, sincronizar } from './envio.js';
 
 const $ = (s) => document.querySelector(s);
 const TELAS = ['#tela-inicio', '#tela-maquinas', '#tela-checklist',
@@ -106,6 +107,7 @@ async function prepararOperador() {
 
   ligarTelaChecklist(async (resultado) => {
     if (!resultado) { await irParaMaquinas(); return; }
+    sincronizar();
     /* o horímetro do checklist é a mesma leitura do painel, de
        minutos atrás: entra preenchido para não digitar duas vezes */
     await definirMaquina(resultado.maquina, { hIni: resultado.hIni });
@@ -120,6 +122,7 @@ async function prepararOperador() {
 async function entrarComo(perfil, guardando = true) {
   if (guardando) await db.guardar('perfil', perfil);
   $('#btn-trocar-perfil').hidden = false;
+  if (guardando) sincronizar();
 
   if (perfil === 'operador') {
     await prepararOperador();
@@ -160,6 +163,9 @@ async function iniciar() {
   if (perfil === 'operador') await entrarComo('operador', false);
   else if (perfil === 'supervisora' && liberada) await entrarComo('supervisora', false);
   else mostrarTela('#tela-inicio');
+
+  /* fila de envio: por último, para nunca atrasar a abertura */
+  iniciarEnvio(async () => { if (operadorPronto) await recarregarLista(); }).catch(() => {});
 
   if ('serviceWorker' in navigator) {
     /* falha aqui não pode derrubar o app: sem service worker

@@ -21,6 +21,7 @@ import { horasDe, nomeMaquina, brHorimetro } from './planilha.js';
 import { empacotar } from './pack.js';
 import { esc } from './texto.js';
 import { dataLocal } from './turno.js';
+import { sincronizar } from './envio.js';
 
 const $ = (s, raiz = document) => raiz.querySelector(s);
 /* data do aparelho, não UTC: depois das 21:00 o relógio UTC já
@@ -346,6 +347,7 @@ async function salvar(ev) {
   setTimeout(limparMensagens, 4000);
 
   await pintarTudo();
+  sincronizar();
 }
 
 /* ---------- tipo de serviço depende da máquina ---------- */

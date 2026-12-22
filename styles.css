@@ -383,3 +383,15 @@ tr.invalida td { background: var(--erro-fundo); }
   body { font-size: 16px; }
   .qr-controles, .abas { max-width: 420px; }
 }
+
+/* ---------- envio automático ---------- */
+.envio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: space-between; padding: 10px 14px; margin: 0 0 14px; border-radius: var(--raio); font-size: 15px; font-weight: 600; }
+.envio.ok { background: var(--ok-fundo); color: var(--ok); }
+.envio.aviso { background: var(--aviso-fundo); color: var(--aviso); }
+.envio.erro { background: var(--erro-fundo); color: var(--erro); }
+.envio #envio-texto { flex: 1 1 180px; }
+.envio #envio-ativar { flex: 1 1 100%; }
+.envio form { display: flex; gap: 8px; margin: 0; }
+.envio form input { flex: 1; min-width: 0; margin: 0; text-transform: uppercase; }
+.envio form input::placeholder { text-transform: none; }
+.envio .secundario { width: auto; min-height: 46px; padding: 8px 14px; }

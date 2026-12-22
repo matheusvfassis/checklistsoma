@@ -173,6 +173,18 @@ export const REGRAS = {
   horimetroMax: 100000,
 };
 
+/* Envio automático: endereço do Apps Script da planilha Google
+   (termina em /exec). Vazio = desligado, o app funciona como antes.
+   Quem tem o endereço só consegue acrescentar linha: não lê nem
+   apaga nada.                                                  */
+export const ENVIO_URL = 'https://script.google.com/macros/s/AKfycbwidGSyR9TixUaXBHkx8CdapQ8wlQa1XVX9Sl6qveITIM9EXFjicy-pTqvErPjmtVyQ/exec';
+
+/* Palavra que o app manda junto; tem de ser igual à célula B1 da
+   aba Config. Não é segredo (este arquivo é público): decisão de
+   22/12/2026, para o operador não digitar nada. Se aparecer linha
+   falsa, troque a B1: o app passa a pedir a palavra nova.      */
+export const ENVIO_CODIGO = 'SOMACAMPO';
+
 /* Código do modo "Faço a planilha".
 
    O repositório é público, então aqui fica só o HASH — o código

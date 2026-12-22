@@ -4,7 +4,7 @@
 
 /* troque o número quando mudar formulário ou formato de dados:
    força cada celular a descartar a versão antiga do cache      */
-const CACHE = 'controle-operacao-v5';
+const CACHE = 'controle-operacao-v7';
 
 const ARQUIVOS = [
   './',
@@ -30,10 +30,26 @@ const ARQUIVOS = [
   './js/telaMaquinas.js',
   './js/xlsxgen.js',
   './js/pendencias.js',
+  './js/envio.js',
+  './js/envio-nucleo.js',
   './icons/icone-192.png',
   './icons/icone-512.png',
   './icons/logo-soma.png',
 ];
+
+importScripts('./js/envio-nucleo.js');
+
+/* Android: o navegador acorda este arquivo quando a internet volta,
+   mesmo com o app fechado. Recusar a promessa = tentar de novo.  */
+self.addEventListener('sync', (ev) => {
+  if (ev.tag !== 'envio-soma') return;
+  ev.waitUntil((async () => {
+    const r = await self.EnvioSoma.enviar();
+    const abas = await self.clients.matchAll();
+    abas.forEach((c) => c.postMessage('envio-soma'));
+    if (r.estado === 'rede' || r.estado === 'servidor') throw new Error('envio: ' + r.estado);
+  })());
+});
 
 self.addEventListener('install', (ev) => {
   ev.waitUntil(

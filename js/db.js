@@ -1,5 +1,5 @@
-/* Armazenamento local (IndexedDB). Nada aqui sai do aparelho
-   sozinho — a saída é sempre um ato explícito do usuário.     */
+/* Armazenamento local (IndexedDB). O envio automático (envio.js)
+   lê daqui; "enviado" = a planilha confirmou que gravou.      */
 
 const NOME_DB = 'soma-controle';
 /* v2 acrescentou "checklists". Subir este número é o que faz o

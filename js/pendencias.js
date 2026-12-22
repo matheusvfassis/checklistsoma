@@ -1,21 +1,23 @@
 /* ============================================================
    Pendências da manutenção (cartões abertos no Trello).
 
-   A lista vem do arquivo pendencias.json, publicado junto com o
-   app depois de cada conferência semanal. O celular baixa a lista
-   quando vê internet e guarda uma cópia: no campo, sem rede, vale
-   a última que ele conseguiu baixar.
+   A lista vem da planilha Google, que lê o Trello de hora em hora.
+   Se ela não responder, vale o arquivo pendencias.json publicado
+   com o app, desde que seja mais novo que a cópia do celular.
+   O celular baixa quando vê internet e guarda uma cópia: no campo,
+   sem rede, vale a última que ele conseguiu baixar.
 
    No checklist, as pendências da máquina aparecem no topo, cada
    uma com Continua / Resolvido / Não sei. Por padrão a pergunta é
    feita no primeiro checklist DA SEMANA de cada máquina, neste
-   aparelho (ou de novo quando chega uma lista nova). Nos outros
+   aparelho (ou de novo quando entra cartão novo nela). Nos outros
    dias a lista aparece só para leitura.
    "perguntar": "sempre" no pendencias.json faz perguntar em todo
    checklist.
    ============================================================ */
 import * as db from './db.js';
 import { dataLocal } from './turno.js';
+import { ENVIO_URL } from './config.js';
 
 export const RESPOSTAS = [
   ['c', 'Continua'],
@@ -42,22 +44,29 @@ function valida(o) {
   };
 }
 
-/* chamada ao abrir o app e ao abrir o checklist. Sem rede, não faz
-   nada e fica a cópia guardada. O "?t=" passa por fora do cache. */
-export async function atualizarPendencias() {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-  /* rede fraca no campo não pode prender ninguém esperando */
+async function baixar(url, espera) {
+  /* rede fraca no campo não pode prender nada: roda em segundo
+     plano e desiste sozinho                                     */
   const corte = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const relogio = corte ? setTimeout(() => corte.abort(), 6000) : null;
+  const relogio = corte ? setTimeout(() => corte.abort(), espera) : null;
   try {
-    const r = await fetch('pendencias.json?t=' + Date.now(), { cache: 'no-store', signal: corte ? corte.signal : undefined });
-    if (!r.ok) return;
-    const lista = valida(await r.json());
-    if (lista) await db.guardar('pendencias', lista);
-  } catch { /* sem rede ou arquivo quebrado: segue com a cópia */ }
+    const r = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: corte ? corte.signal : undefined });
+    return r.ok ? valida(await r.json()) : null;
+  } catch { return null; /* sem rede ou resposta quebrada */ }
   finally { if (relogio) clearTimeout(relogio); }
 }
 
+/* chamada ao abrir o app e ao abrir o checklist. Sem rede, não faz
+   nada e fica a cópia guardada. */
+export async function atualizarPendencias() {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  const daPlanilha = ENVIO_URL ? await baixar(`${ENVIO_URL}?pendencias=1`, 25000) : null;
+  if (daPlanilha) { await db.guardar('pendencias', daPlanilha); return; }
+  const doArquivo = await baixar('pendencias.json?t=' + Date.now(), 6000);
+  if (!doArquivo) return;
+  const guardada = await listaGuardada();
+  if (!guardada || doArquivo.versao > guardada.versao) await db.guardar('pendencias', doArquivo);
+}
 export async function listaGuardada() {
   return valida(await db.ler('pendencias'));
 }
@@ -78,10 +87,13 @@ export async function pendenciasDoChecklist(maquinaId) {
   if (!itens.length) return { itens: [], perguntar: false, gerado: '' };
   if (lista.perguntar === 'sempre') return { itens, perguntar: true, gerado: lista.gerado, versao: lista.versao };
   const ultima = await db.ler('pendResp:' + maquinaId);
-  const respondida = ultima && ultima.versao === lista.versao && ultima.semana === semanaDe(dataLocal());
+  /* cartão arquivado some da lista sem perguntar de novo; cartão
+     que ainda não foi respondido nesta semana reabre a pergunta  */
+  const respondida = ultima && Array.isArray(ultima.cartoes) && ultima.semana === semanaDe(dataLocal())
+    && itens.every((p) => ultima.cartoes.includes(p.c));
   return { itens, perguntar: !respondida, gerado: lista.gerado, versao: lista.versao };
 }
 
-export async function marcarRespondida(maquinaId, versao) {
-  await db.guardar('pendResp:' + maquinaId, { versao, semana: semanaDe(dataLocal()) });
+export async function marcarRespondida(maquinaId, cartoes) {
+  await db.guardar('pendResp:' + maquinaId, { cartoes, semana: semanaDe(dataLocal()) });
 }

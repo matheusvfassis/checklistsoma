@@ -213,7 +213,7 @@ async function salvar(ev) {
 
   await db.salvarChecklist(checklist);
   await db.guardar('ultimoOperador', checklist.operador);
-  if (respostas.length) await marcarRespondida(maquinaId, pend.versao);
+  if (respostas.length) await marcarRespondida(maquinaId, respostas.map((p) => p.c));
   aoSair({ maquina: maquinaId, hIni: checklist.hIni });
 }
 

@@ -4,7 +4,7 @@
 
 /* troque o número quando mudar formulário ou formato de dados:
    força cada celular a descartar a versão antiga do cache      */
-const CACHE = 'controle-operacao-v7';
+const CACHE = 'controle-operacao-v8';
 
 const ARQUIVOS = [
   './',
@@ -74,6 +74,8 @@ self.addEventListener('activate', (ev) => {
 
 self.addEventListener('fetch', (ev) => {
   if (ev.request.method !== 'GET') return;
+  /* planilha Google: nunca passa pelo cache */
+  if (new URL(ev.request.url).origin !== self.location.origin) return;
   /* a lista de pendências vai sempre direto à rede: o app guarda
      a cópia dele, e o cache não pode acumular uma por "?t="      */
   if (new URL(ev.request.url).pathname.endsWith('/pendencias.json')) return;

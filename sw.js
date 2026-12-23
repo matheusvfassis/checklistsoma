@@ -4,7 +4,7 @@
 
 /* troque o número quando mudar formulário ou formato de dados:
    força cada celular a descartar a versão antiga do cache      */
-const CACHE = 'controle-operacao-v8';
+const CACHE = 'controle-operacao-v9';
 
 const ARQUIVOS = [
   './',
@@ -31,6 +31,8 @@ const ARQUIVOS = [
   './js/xlsxgen.js',
   './js/pendencias.js',
   './js/envio.js',
+  './js/caminhao.js',
+  './js/numero.js',
   './js/envio-nucleo.js',
   './icons/icone-192.png',
   './icons/icone-512.png',

@@ -395,3 +395,51 @@ tr.invalida td { background: var(--erro-fundo); }
 .envio form input { flex: 1; min-width: 0; margin: 0; text-transform: uppercase; }
 .envio form input::placeholder { text-transform: none; }
 .envio .secundario { width: auto; min-height: 46px; padding: 8px 14px; }
+
+/* ---------- caminhões basculantes ---------- */
+.titulo-grade { margin: 24px 0 10px; }
+.link.centro { display: block; width: 100%; text-align: center; min-height: 48px; margin-top: 8px; }
+#tela-caminhao .link:not(.perigo) { color: var(--azul); }
+.cabeca-diario {
+  background: var(--soma-fundo); border-left: 5px solid var(--soma);
+  border-radius: var(--raio); padding: 12px 14px; margin-bottom: 14px;
+}
+.cabeca-diario strong, .cabeca-diario span { display: block; }
+.cabeca-diario span { font-size: 15px; color: var(--azul-escuro); }
+.trajeto {
+  background: var(--papel); border: 2px solid var(--linha);
+  border-radius: var(--raio); padding: 12px 14px 14px; margin-bottom: 12px;
+}
+.trajeto-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.trajeto-topo strong { display: block; font-size: 19px; }
+.trajeto-topo span { display: block; font-size: 15px; color: var(--tinta-fraca); }
+.trajeto-topo .corrigir { min-height: 44px; padding: 4px 0 4px 8px; }
+.contagem { display: grid; grid-template-columns: 64px 1fr 116px; gap: 10px; align-items: center; }
+/* sem zoom por toque duplo: ele vai tocar rápido e de luva */
+.contagem button {
+  min-height: 72px; border-radius: var(--raio); font-weight: 700;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.contagem .menos { font-size: 28px; background: var(--papel); color: var(--tinta-fraca); border: 2px solid var(--linha); }
+.contagem .menos:disabled { opacity: .4; }
+.contagem .mais { font-size: 30px; background: var(--azul); color: #fff; border: none; }
+.contagem .mais:active { background: var(--azul-escuro); }
+.quantas { text-align: center; }
+.quantas b { display: block; font-size: 40px; line-height: 1.05; }
+.quantas span { font-size: 13px; color: var(--tinta-fraca); }
+.total-viagens { text-align: center; font-weight: 700; font-size: 18px; margin: 18px 0 12px; }
+.atalhos { display: grid; gap: 8px; margin-bottom: 20px; }
+.atalho {
+  text-align: left; padding: 11px 14px; min-height: 56px;
+  background: var(--papel); border: 2px solid var(--linha); border-radius: var(--raio); color: var(--tinta);
+}
+.atalho strong, .atalho span { display: block; }
+.atalho span { font-size: 14px; color: var(--tinta-fraca); }
+.atalho.escolhido { border-color: var(--azul); background: var(--soma-fundo); }
+#campos-trajeto { scroll-margin-top: 90px; }
+.resumo-fim {
+  list-style: none; margin: 0 0 18px; padding: 10px 14px;
+  background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); font-size: 15px;
+}
+.resumo-fim li { padding: 5px 0; }
+.resumo-fim b { display: inline-block; min-width: 26px; font-size: 18px; }

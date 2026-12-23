@@ -48,6 +48,16 @@
 
   const naFila = (r) => !r.enviado && !r.aberto;
 
+  /* diário de caminhão (r.linhas) vira várias linhas: uma por
+     trajeto e uma do dia. Só sai da fila com todas confirmadas.  */
+  const PARTES = ['viagens', 'caminhoes'];
+  const pronto = (r) => r.linha || r.linhas;
+  const peso = (r) => (r.linhas ? Math.max(1, r.linhas.viagens.length) : 1);
+  const chegou = (r, tipo, recebidos) => {
+    const tem = (t, id) => ((recebidos && recebidos[t]) || []).includes(id);
+    return r.linhas ? PARTES.every((p) => r.linhas[p].every((l) => tem(p, l.id))) : tem(tipo, r.id);
+  };
+
   async function fila() {
     const s = await comBanco(TIPOS, 'readonly', (t) => {
       const o = {};
@@ -65,9 +75,8 @@
     const quando = new Date().toISOString();
     for (const tipo of TIPOS) {
       const loja = t.objectStore(tipo);
-      const ids = new Set((recebidos && recebidos[tipo]) || []);
       for (const it of lote[tipo]) {
-        if (!ids.has(it.id)) continue;
+        if (!chegou(it, tipo, recebidos)) continue;
         loja.get(it.id).onsuccess = (ev) => {
           const atual = ev.target.result;
           if (!atual || atual.hFim !== it.hFim || atual.criadoEm !== it.criadoEm) return;
@@ -85,7 +94,13 @@
     try {
       const corpo = { codigo: cfg.codigo };
       for (const tipo of TIPOS) {
-        corpo[tipo] = lote[tipo].map((r) => ({ id: r.id, criadoEm: r.criadoEm || '', linha: r.linha }));
+        corpo[tipo] = lote[tipo].filter((r) => !r.linhas).map((r) => ({ id: r.id, criadoEm: r.criadoEm || '', linha: r.linha }));
+      }
+      const diarios = lote.registros.filter((r) => r.linhas);
+      if (diarios.length) {
+        for (const p of PARTES) {
+          corpo[p] = diarios.flatMap((r) => r.linhas[p].map((l) => ({ id: l.id, criadoEm: r.criadoEm || '', linha: l.linha })));
+        }
       }
       /* text/plain de propósito: com application/json o navegador
          faz uma pergunta antes (preflight) que o Google não responde */
@@ -116,7 +131,7 @@
       const lote = { checklists: [], registros: [] };
       let n = 0;
       for (const tipo of TIPOS) {
-        for (const r of f[tipo]) if (r.linha && n < LOTE) { lote[tipo].push(r); n++; }
+        for (const r of f[tipo]) if (pronto(r) && n < LOTE) { lote[tipo].push(r); n += peso(r); }
       }
       if (!n && !(testar && volta === 0)) break;
       const resp = await mandar(cfg, lote);

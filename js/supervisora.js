@@ -6,7 +6,7 @@
    ============================================================ */
 import * as db from './db.js';
 import { Montador, linhasDeTexto } from './pack.js';
-import { COLUNAS, COLUNAS_CHECKLIST, paraPlanilha, paraPlanilhaChecklist, paraCsv,
+import { COLUNAS, colunasChecklistDe, paraPlanilha, paraPlanilhaChecklist, paraCsv,
   horasDe, nomeMaquina, brHorimetro } from './planilha.js';
 import { gerarXlsx } from './xlsxgen.js';
 import { analisarCadeia } from './validacao.js';
@@ -266,7 +266,7 @@ async function exportarXlsx() {
      checklist só aparece se houver algum.                      */
   const abas = [{ nome: 'Controle', colunas: COLUNAS, linhas: paraPlanilha(registros) }];
   if (checklists.length) {
-    abas.push({ nome: 'Checklists', colunas: COLUNAS_CHECKLIST, linhas: paraPlanilhaChecklist(checklists) });
+    abas.push({ nome: 'Checklists', colunas: colunasChecklistDe(checklists), linhas: paraPlanilhaChecklist(checklists) });
   }
   await entregarArquivo(gerarXlsx(abas),
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', nomeSaida('xlsx'));

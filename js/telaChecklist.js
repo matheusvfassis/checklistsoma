@@ -1,19 +1,20 @@
 /* ============================================================
    Tela do checklist de saída da oficina.
 
-   Os 14 itens são montados a partir de config.js, não escritos
+   Os itens são montados a partir de config.js, não escritos
    no HTML: mudar a lista lá muda a tela, sem mexer aqui.
 
    Marcar N/C abre o campo de observação e já põe o cursor nele,
    porque é essa frase que vira ordem de serviço. Sem ela o
    checklist não salva — mas N/C nunca impede operar.
    ============================================================ */
-import { CHECKLIST } from './config.js';
+import { checklistDa, ehBasculante } from './config.js';
 import * as db from './db.js';
 import { validarChecklist } from './checklist.js';
 import { dataLocal, turnoDe, idDoTurno } from './turno.js';
 import { nomeMaquina } from './planilha.js';
 import { esc } from './texto.js';
+import { lerNumero, lerOpcional } from './numero.js';
 import { RESPOSTAS, pendenciasDoChecklist, marcarRespondida, atualizarPendencias } from './pendencias.js';
 
 const $ = (s) => document.querySelector(s);
@@ -90,7 +91,7 @@ function montarItens() {
   alvo.innerHTML = '';
   let n = 0;
 
-  for (const secao of CHECKLIST) {
+  for (const secao of checklistDa(maquinaId)) {
     const titulo = document.createElement('h3');
     titulo.className = 'secao-checklist';
     titulo.textContent = secao.secao;
@@ -182,12 +183,13 @@ async function salvar(ev) {
     turno: idDoTurno(turnoDe()),
     operador: form.elements.operador.value.trim(),
     maquina: maquinaId,
-    hIni: num(form.elements.hIni.value),
+    hIni: ehBasculante(maquinaId) ? lerOpcional(form.elements.hIni.value) : num(form.elements.hIni.value),
     ...marcacoes,
     obsGerais: form.elements.obsGerais.value.trim(),
     criadoEm: new Date().toISOString(),
     entregue: false,
   };
+  if (ehBasculante(maquinaId)) checklist.km = lerNumero(form.elements.km.value);
   if (respostas.length) { checklist.pend = respostas; checklist.pendVer = pend.versao; }
 
   const { erros } = validarChecklist(checklist);
@@ -214,13 +216,12 @@ async function salvar(ev) {
   await db.salvarChecklist(checklist);
   await db.guardar('ultimoOperador', checklist.operador);
   if (respostas.length) await marcarRespondida(maquinaId, respostas.map((p) => p.c));
-  aoSair({ maquina: maquinaId, hIni: checklist.hIni });
+  aoSair({ maquina: maquinaId, hIni: checklist.hIni, km: checklist.km, operador: checklist.operador });
 }
 
 /* ---------- entrada ---------- */
 export function ligarTelaChecklist(sair) {
   aoSair = sair;
-  montarItens();
   form.addEventListener('submit', salvar);
   $('#btn-voltar-checklist').addEventListener('click', () => aoSair(null));
 }
@@ -228,10 +229,12 @@ export function ligarTelaChecklist(sair) {
 export async function abrirChecklist(id) {
   maquinaId = id;
   form.reset();
-  for (const div of document.querySelectorAll('#itens-checklist .item-checklist')) {
-    div.classList.remove('pendente');
-    div.querySelector('.obs-item').hidden = true;
-  }
+  montarItens();   // caminhão e máquina têm listas diferentes
+  const caminhao = ehBasculante(id);
+  $('#checklist-km').hidden = !caminhao;
+  $('#checklist-h-opcional').hidden = !caminhao;
+  $('#checklist-quem').textContent = caminhao ? 'Motorista' : 'Operador';
+  $('#btn-salvar-checklist').textContent = caminhao ? 'Salvar e liberar o caminhão' : 'Salvar e liberar a máquina';
   $('#mensagens-checklist').innerHTML = '';
   /* mostra a lista guardada na hora; se houver rede, a nova vale
      no próximo checklist (ninguém espera download no campo)    */

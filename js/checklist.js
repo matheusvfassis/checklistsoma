@@ -14,7 +14,7 @@
    neste turno não refaz ao voltar nela. Um celular não enxerga
    o checklist feito no outro, porque não há rede no local.
    ============================================================ */
-import { ITENS_CHECKLIST } from './config.js';
+import { itensDa, ehBasculante } from './config.js';
 
 export const OK = 'ok';
 export const NC = 'nc';
@@ -26,20 +26,25 @@ export function validarChecklist(c) {
   const erros = [];
   if (!c || !c.operador) erros.push('Falta o nome do operador.');
   if (!c || !c.maquina) erros.push('Falta a máquina.');
-  if (!c || !Number.isFinite(c.hIni)) erros.push('Falta o horímetro.');
+  if (c && ehBasculante(c.maquina) && !Number.isFinite(c.km)) erros.push('Falta o km.');
+  /* caminhão: horímetro só se tiver (nem todo painel mostra) */
+  if (c && ehBasculante(c.maquina)) {
+    if (c.hIni !== null && !Number.isFinite(c.hIni)) erros.push('Horímetro: escreva só números, ou deixe em branco.');
+  } else if (!c || !Number.isFinite(c.hIni)) erros.push('Falta o horímetro.');
 
-  const semMarcar = ITENS_CHECKLIST.filter((i) => marcado(c, i) !== OK && marcado(c, i) !== NC);
+  const lista = itensDa(c && c.maquina);
+  const semMarcar = lista.filter((i) => marcado(c, i) !== OK && marcado(c, i) !== NC);
   if (semMarcar.length === 1) erros.push(`Falta marcar: ${semMarcar[0]}.`);
   else if (semMarcar.length > 1) erros.push(`Faltam ${semMarcar.length} itens sem marcar.`);
 
-  const semObs = ITENS_CHECKLIST.filter((i) => marcado(c, i) === NC && !obsDe(c, i));
+  const semObs = lista.filter((i) => marcado(c, i) === NC && !obsDe(c, i));
   if (semObs.length === 1) erros.push(`Escreva o que houve em: ${semObs[0]}.`);
   else if (semObs.length > 1) erros.push(`${semObs.length} itens não conformes sem observação.`);
 
   return { erros, ok: erros.length === 0 };
 }
 
-export const naoConformidades = (c) => ITENS_CHECKLIST
+export const naoConformidades = (c) => itensDa(c && c.maquina)
   .filter((i) => marcado(c, i) === NC)
   .map((i) => ({ item: i, obs: obsDe(c, i) }));
 

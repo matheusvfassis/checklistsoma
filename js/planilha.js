@@ -8,7 +8,7 @@
      - "Máquina" vem do caderno/aparelho escolhido;
      - "Horas trabalhada" é subtração pura.
    ============================================================ */
-import { MAQUINAS, ITENS_CHECKLIST } from './config.js';
+import { MAQUINAS, ITENS_CHECKLIST, CHECKLIST_BASCULANTE, itensDa, ehBasculante } from './config.js';
 import { partesDoId, rotuloTurno } from './turno.js';
 import { naoConformidades } from './checklist.js';
 
@@ -86,6 +86,60 @@ export const COLUNAS_CHECKLIST = [
   { titulo: 'Pendências (manutenção)', campo: 'pendencias', tipo: 'texto', largura: 60 },
 ];
 
+/* caminhão: as mesmas colunas, menos o item que ele não tem, e as
+   dele no fim. A linha das máquinas não muda em nada.          */
+const ITENS_SO_CAMINHAO = CHECKLIST_BASCULANTE.flatMap((s) => s.itens).filter((i) => !ITENS_CHECKLIST.includes(i));
+const COLUNAS_SO_CAMINHAO = [
+  { titulo: 'Km', campo: 'km', tipo: 'numero', largura: 11 },
+  ...ITENS_SO_CAMINHAO.map((item) => ({ titulo: item, campo: 'item:' + item, tipo: 'texto', largura: 16 })),
+];
+export const colunasChecklistDe = (checklists) => (checklists.some((c) => ehBasculante(c.maquina))
+  ? [...COLUNAS_CHECKLIST, ...COLUNAS_SO_CAMINHAO] : COLUNAS_CHECKLIST);
+
+/* ---------- viagens dos basculantes ----------
+   As 7 primeiras colunas são as da Movimentação interna da Base
+   SOMA, na mesma ordem: dá para copiar e colar direto.          */
+export const COLUNAS_VIAGEM = [
+  { titulo: 'Caminhão',            campo: 'placa' },
+  { titulo: 'Data',                campo: 'data' },
+  { titulo: 'Tipo de material',    campo: 'material' },
+  { titulo: 'Origem',              campo: 'origem' },
+  { titulo: 'Destino',             campo: 'destino' },
+  { titulo: 'Objetivo',            campo: 'objetivo' },
+  { titulo: 'Número de caçambas',  campo: 'viagens' },
+  { titulo: 'Frota',               campo: 'frota' },
+  { titulo: 'Motorista',           campo: 'motorista' },
+  { titulo: 'Vala origem',         campo: 'valaOrigem' },
+  { titulo: 'Vala destino',        campo: 'valaDestino' },
+];
+export const COLUNAS_DIARIO = [
+  { titulo: 'Data',              campo: 'data' },
+  { titulo: 'Motorista',         campo: 'motorista' },
+  { titulo: 'Caminhão',          campo: 'frota' },
+  { titulo: 'Km inicial',        campo: 'kmIni' },
+  { titulo: 'Km final',          campo: 'kmFim' },
+  { titulo: 'Km rodado',         campo: 'km' },
+  { titulo: 'H inicial',         campo: 'hIni' },
+  { titulo: 'H final',           campo: 'hFim' },
+  { titulo: 'Horas trabalhadas', campo: 'horas' },
+  { titulo: 'Viagens',           campo: 'viagens' },
+  { titulo: 'Observação',        campo: 'obs' },
+];
+export const placaDe = (id) => (MAQUINAS.find((m) => m.id === id) || {}).placa || rotuloMaquina(id);
+export const viagensDe = (d) => d.trajetos.reduce((s, t) => s + t.n, 0);
+/* horas do caminhão: null quando falta uma das leituras */
+export const horasDiario = (d) => (Number.isFinite(d.hIni) && Number.isFinite(d.hFim) ? horasDe(d) : null);
+export const kmDe = (d) => Math.round((d.kmFim - d.kmIni) * 10) / 10;
+export const viagensParaPlanilha = (d) => d.trajetos.filter((t) => t.n > 0).map((t) => ({
+  placa: placaDe(d.maquina), data: d.data, material: t.material, origem: t.origem, destino: t.destino,
+  objetivo: t.objetivo, viagens: t.n, frota: nomeMaquina(d.maquina), motorista: d.operador,
+  valaOrigem: t.valaOrigem || '', valaDestino: t.valaDestino || '',
+}));
+export const diarioParaPlanilha = (d) => ({
+  data: d.data, motorista: d.operador, frota: nomeMaquina(d.maquina), kmIni: d.kmIni, kmFim: d.kmFim, km: kmDe(d),
+  hIni: d.hIni, hFim: d.hFim, horas: horasDiario(d), viagens: viagensDe(d), obs: d.obs || '',
+});
+
 const ROTULO_PEND = { c: 'Continua', r: 'Resolvido', n: 'Não sei' };
 export const textoPendencias = (c) => (c.pend || [])
   .filter((p) => ROTULO_PEND[p.r])
@@ -115,7 +169,8 @@ export function paraPlanilhaChecklist(checklists) {
         obsGerais: c.obsGerais || '',
         pendencias: textoPendencias(c),
       };
-      for (const item of ITENS_CHECKLIST) {
+      if (Number.isFinite(c.km)) linha.km = c.km;
+      for (const item of itensDa(c.maquina)) {
         linha['item:' + item] = (c.itens && c.itens[item]) === 'nc' ? 'N/C' : 'OK';
       }
       return linha;

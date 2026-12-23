@@ -13,10 +13,12 @@ import { ligarEntrega, abrirEntrega } from './entrega.js';
 import { iniciarSupervisora, pararTudo } from './supervisora.js';
 import { atualizarPendencias } from './pendencias.js';
 import { iniciarEnvio, sincronizar } from './envio.js';
+import { ehBasculante } from './config.js';
+import { ligarCaminhao, abrirCaminhao, diarioAberto, recarregarDias } from './caminhao.js';
 
 const $ = (s) => document.querySelector(s);
 const TELAS = ['#tela-inicio', '#tela-maquinas', '#tela-checklist',
-  '#tela-operador', '#tela-entrega', '#tela-supervisora'];
+  '#tela-operador', '#tela-caminhao', '#tela-entrega', '#tela-supervisora'];
 
 let operadorPronto = false;
 let supervisoraPronta = false;
@@ -95,7 +97,15 @@ async function prepararOperador() {
     aoConcluir: async () => { await recarregarLista(); mostrarTela('#tela-operador'); },
   });
 
+  ligarCaminhao(irParaMaquinas);
+
   ligarTelaMaquinas(async (maquina, liberada) => {
+    /* caminhão com o dia aberto volta direto para as viagens */
+    if (ehBasculante(maquina) && (liberada || await diarioAberto(maquina))) {
+      await abrirCaminhao(maquina);
+      mostrarTela('#tela-caminhao');
+      return;
+    }
     if (liberada) {
       await definirMaquina(maquina);
       mostrarTela('#tela-operador');
@@ -108,6 +118,11 @@ async function prepararOperador() {
   ligarTelaChecklist(async (resultado) => {
     if (!resultado) { await irParaMaquinas(); return; }
     sincronizar();
+    if (ehBasculante(resultado.maquina)) {
+      await abrirCaminhao(resultado.maquina, resultado);
+      mostrarTela('#tela-caminhao');
+      return;
+    }
     /* o horímetro do checklist é a mesma leitura do painel, de
        minutos atrás: entra preenchido para não digitar duas vezes */
     await definirMaquina(resultado.maquina, { hIni: resultado.hIni });
@@ -165,7 +180,7 @@ async function iniciar() {
   else mostrarTela('#tela-inicio');
 
   /* fila de envio: por último, para nunca atrasar a abertura */
-  iniciarEnvio(async () => { if (operadorPronto) await recarregarLista(); }).catch(() => {});
+  iniciarEnvio(async () => { if (operadorPronto) { await recarregarLista(); await recarregarDias(); } }).catch(() => {});
 
   if ('serviceWorker' in navigator) {
     /* falha aqui não pode derrubar o app: sem service worker

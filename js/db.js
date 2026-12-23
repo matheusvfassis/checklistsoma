@@ -49,7 +49,13 @@ const listar = (store) => tx(store, 'readonly', (s) => s.getAll())
 /* ---- registros de horas ---- */
 export const salvarRegistro = (r) => tx('registros', 'readwrite', (s) => s.put(r));
 export const apagarRegistro = (id) => tx('registros', 'readwrite', (s) => s.delete(id));
-export const listarRegistros = () => listar('registros');
+export const listarRegistros = () => listar('registros').then((rs) => rs.filter((r) => !r.tipo));
+
+/* ---- diários dos caminhões ----
+   Ficam na mesma coleção, marcados com tipo: 'basculante'. Coleção
+   nova obrigaria a subir VERSAO_DB, e isso trava a abertura se o
+   app antigo estiver aberto em outra aba do mesmo celular.       */
+export const listarDiarios = () => listar('registros').then((rs) => rs.filter((r) => r.tipo === 'basculante'));
 
 /* ---- checklists de saída da oficina ---- */
 export const salvarChecklist = (c) => tx('checklists', 'readwrite', (s) => s.put(c));

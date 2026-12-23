@@ -13,7 +13,8 @@
 import './envio-nucleo.js';
 import * as db from './db.js';
 import { ENVIO_URL, ENVIO_CODIGO } from './config.js';
-import { COLUNAS, COLUNAS_CHECKLIST, paraPlanilha, paraPlanilhaChecklist } from './planilha.js';
+import { COLUNAS, COLUNAS_VIAGEM, COLUNAS_DIARIO, colunasChecklistDe, paraPlanilha, paraPlanilhaChecklist,
+  viagensParaPlanilha, diarioParaPlanilha } from './planilha.js';
 
 const $ = (s) => document.querySelector(s);
 const ligado = () => /^https:\/\/script\.google\.com\//.test(ENVIO_URL);
@@ -28,10 +29,17 @@ const montar = (colunas, dados) =>
 async function prepararLinhas() {
   const f = await self.EnvioSoma.fila();
   for (const r of f.registros) {
-    if (!r.linha) await db.salvarRegistro({ ...r, linha: montar(COLUNAS, paraPlanilha([r])[0]) });
+    if (r.tipo === 'basculante') {
+      if (!r.linhas) {
+        await db.salvarRegistro({ ...r, linhas: {
+          viagens: viagensParaPlanilha(r).map((v, n) => ({ id: r.id + 't' + n, linha: montar(COLUNAS_VIAGEM, v) })),
+          caminhoes: [{ id: r.id, linha: montar(COLUNAS_DIARIO, diarioParaPlanilha(r)) }],
+        } });
+      }
+    } else if (!r.linha) await db.salvarRegistro({ ...r, linha: montar(COLUNAS, paraPlanilha([r])[0]) });
   }
   for (const c of f.checklists) {
-    if (!c.linha) await db.salvarChecklist({ ...c, linha: montar(COLUNAS_CHECKLIST, paraPlanilhaChecklist([c])[0]) });
+    if (!c.linha) await db.salvarChecklist({ ...c, linha: montar(colunasChecklistDe([c]), paraPlanilhaChecklist([c])[0]) });
   }
   return f.registros.length + f.checklists.length;
 }

@@ -24,7 +24,14 @@ export const MAQUINAS = [
   { id: 'TP44',  nome: 'TP 44',   planilha: 'TP 44' },
   { id: 'TP45',  nome: 'TP 45',   planilha: 'TP 45' },
   { id: 'TP52',  nome: 'TP 52',   planilha: 'TP 52' },
+  /* caminhões basculantes: checklist próprio e tela de viagens.
+     A placa sai igual à da Movimentação interna da Base SOMA.  */
+  { id: 'CP06',  nome: 'CP 06',   planilha: 'CP 06', tipo: 'basculante', placa: 'FDM-3091' },
+  { id: 'CP07',  nome: 'CP 07',   planilha: 'CP 07', tipo: 'basculante', placa: 'IUD-3228' },
+  { id: 'CP17',  nome: 'CP 17',   planilha: 'CP 17', tipo: 'basculante', placa: 'URU6C67' },
+  { id: 'CP18',  nome: 'CP 18',   planilha: 'CP 18', tipo: 'basculante', placa: 'UQW7A70' },
 ];
+export const ehBasculante = (id) => MAQUINAS.some((m) => m.id === id && m.tipo === 'basculante');
 
 /* Operador e vala são texto livre — o operador digita.
    Local e tipo de serviço são lista fechada, abaixo.
@@ -156,6 +163,77 @@ export const CHECKLIST = [
    planilha. Renomear um item aqui não mexe no que já foi salvo. */
 export const ITENS_CHECKLIST = CHECKLIST.flatMap((s) => s.itens);
 
+/* Caminhão: a mesma página, com Pneus no lugar de Material
+   Rodante, mais Freios e Báscula/caçamba.                      */
+export const CHECKLIST_BASCULANTE = CHECKLIST.map((s) => ({
+  secao: s.secao,
+  itens: s.itens.flatMap((i) => (i === 'Material Rodante' ? ['Pneus', 'Freios', 'Báscula/caçamba'] : [i])),
+}));
+export const checklistDa = (id) => (ehBasculante(id) ? CHECKLIST_BASCULANTE : CHECKLIST);
+export const itensDa = (id) => checklistDa(id).flatMap((s) => s.itens);
+
+/* ---------- viagens dos basculantes ----------
+   Nomes iguais aos da Movimentação interna da Base SOMA, do mais
+   usado para o menos usado em 2026. O par [valor, texto] mostra ao
+   motorista o nome que ele fala e grava o nome da Base.          */
+export const MATERIAIS = [
+  'Terra',
+  'Material Solidificado',
+  ['Pó de Fralda', 'Pó de Fralda (celulose)'],
+  'Entulho',
+  'Pedra',
+  'Resíduos',
+  'Tambores',
+  'Cascalho',
+  'Gesso',
+  'Lodo',
+  'Bags',
+];
+export const LOCAIS_VIAGEM = [
+  'Classe II',
+  'Classe I',
+  ['Caixa de solidificação', 'Caixa de solidificação (quarentena)'],
+  'Escavação',
+  'RCD',
+  'Depósito',
+  'Retalude',
+  'Silo',
+  'Bota fora',
+  'Topo de gesso',
+  'Portaria',
+  'ETE',
+  'Pátio',
+  'Oficina',
+  'Municipal',
+];
+/* locais que têm vala: só neles o campo aparece */
+export const LOCAIS_COM_VALA = ['Classe I', 'Classe II'];
+export const OBJETIVOS = [
+  'Solidificação',
+  'Cobertura',
+  'Descarte',
+  'Dreno',
+  'Acesso',
+  'Armazenar',
+  'Rampa',
+  'Movimentação',
+  'Biogás',
+  'Limpeza',
+  'Contenção',
+  'Lagoa',
+  'Transferência',
+  'Pátio',
+];
+/* atalhos do 'Novo trajeto': material, origem, destino, objetivo */
+export const TRAJETOS_COMUNS = [
+  ['Pó de Fralda', 'Classe I', 'Caixa de solidificação', 'Solidificação'],
+  ['Material Solidificado', 'Caixa de solidificação', 'Classe I', 'Descarte'],
+  ['Terra', 'Classe II', 'Classe I', 'Solidificação'],
+  ['Entulho', 'RCD', 'Classe II', 'Cobertura'],
+  ['Pedra', 'Depósito', 'Classe II', 'Dreno'],
+  ['Terra', 'Escavação', 'Classe II', 'Cobertura'],
+];
+
 /* Turnos. O da noite atravessa a meia-noite: se o checklist
    vencesse às 23:59, quem pegou a máquina às 20:00 teria de
    refazer no meio do expediente.                               */
@@ -171,6 +249,8 @@ export const REGRAS = {
   saltoHorimetroAviso: 0.2,  // divergência da última leitura que gera aviso
   horimetroMin: 0,
   horimetroMax: 100000,
+  kmMaximoDia: 300,          // caminhão: acima disso, avisa
+  horasDiarioAntigo: 16,     // diário aberto há mais que isso é de outro dia
 };
 
 /* Envio automático: endereço do Apps Script da planilha Google

@@ -69,6 +69,8 @@
 <section id="tela-maquinas" class="tela" hidden>
   <p class="intro">Qual máquina você vai operar?</p>
   <div id="grade-maquinas" class="grade-maquinas"></div>
+  <h2 class="titulo-grade">Caminhões basculantes</h2>
+  <div id="grade-caminhoes" class="grade-maquinas"></div>
   <p class="rodape">Máquina sem checklist no turno pede o checklist antes de liberar.</p>
 </section>
 
@@ -83,11 +85,15 @@
   <p class="intro" id="checklist-turno"></p>
 
   <form id="form-checklist" novalidate>
-    <label>Operador
-      <input type="text" name="operador" required placeholder="Nome do operador">
+    <label><span id="checklist-quem">Operador</span>
+      <input type="text" name="operador" required placeholder="Nome">
     </label>
 
-    <label>Horímetro
+    <label id="checklist-km" hidden>Km
+      <input type="text" name="km" inputmode="decimal" autocomplete="off" placeholder="000.000">
+    </label>
+
+    <label>Horímetro <span id="checklist-h-opcional" class="opcional" hidden>(se tiver)</span>
       <input type="text" name="hIni" inputmode="decimal" autocomplete="off" required placeholder="0000,0">
     </label>
 
@@ -103,7 +109,7 @@
 
     <div class="rodape-fixo">
       <span id="checklist-progresso" class="progresso-checklist"></span>
-      <button type="submit" class="principal">Salvar e liberar a máquina</button>
+      <button type="submit" id="btn-salvar-checklist" class="principal">Salvar e liberar a máquina</button>
     </div>
   </form>
 </section>
@@ -179,6 +185,109 @@
   </section>
 
   <button id="btn-entregar" class="principal entregar" hidden></button>
+</section>
+
+<!-- ============ caminhão basculante ============ -->
+<section id="tela-caminhao" class="tela" hidden>
+  <div class="barra-maquina">
+    <button type="button" id="btn-sair-caminhao" class="link">◀ Máquinas</button>
+    <strong id="caminhao-nome"></strong>
+  </div>
+
+  <form id="form-inicio-cam" novalidate hidden>
+    <div id="msg-inicio-cam"></div>
+    <h2 id="titulo-inicio-cam" class="titulo-tela">Começar o dia</h2>
+    <label>Motorista
+      <input type="text" name="operador" placeholder="Nome do motorista">
+    </label>
+    <div class="dupla">
+      <label>Km
+        <input type="text" name="km" inputmode="decimal" autocomplete="off" placeholder="000.000">
+      </label>
+      <label>Horímetro
+        <input type="text" name="hIni" inputmode="decimal" autocomplete="off" placeholder="Se tiver">
+      </label>
+    </div>
+    <button type="submit" class="principal">Começar</button>
+  </form>
+
+  <div id="diario-cam" hidden>
+    <div id="diario-antigo" class="alerta-pendente" hidden></div>
+    <div id="cabeca-diario" class="cabeca-diario"></div>
+    <div id="msg-diario"></div>
+    <div id="lista-trajetos"></div>
+    <button type="button" id="btn-novo-trajeto" class="secundario largo">+ Novo trajeto</button>
+    <p id="total-viagens" class="total-viagens" aria-live="polite"></p>
+    <button type="button" id="btn-abrir-fim" class="principal">Encerrar o dia</button>
+    <button type="button" id="btn-apagar-diario" class="link perigo centro">Caminhão errado? Apagar este dia</button>
+  </div>
+
+  <form id="form-trajeto" novalidate hidden>
+    <h2 id="titulo-trajeto" class="titulo-tela"></h2>
+    <div id="area-atalhos">
+      <p class="intro">Toque num dos mais usados ou escolha abaixo.</p>
+      <div id="atalhos-trajeto" class="atalhos"></div>
+    </div>
+    <div id="campos-trajeto">
+      <label>Material
+        <select name="material"></select>
+      </label>
+      <input type="text" name="materialOutro" class="campo-outro" autocomplete="off" placeholder="Escreva o material" aria-label="Outro material" hidden>
+      <label>Origem
+        <select name="origem"></select>
+      </label>
+      <input type="text" name="origemOutro" class="campo-outro" autocomplete="off" placeholder="Escreva a origem" aria-label="Outra origem" hidden>
+      <label id="vala-origem" hidden>Vala da origem <span class="opcional">(se tiver)</span>
+        <input type="text" name="valaOrigem" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Número">
+      </label>
+      <label>Destino
+        <select name="destino"></select>
+      </label>
+      <input type="text" name="destinoOutro" class="campo-outro" autocomplete="off" placeholder="Escreva o destino" aria-label="Outro destino" hidden>
+      <label id="vala-destino" hidden>Vala do destino <span class="opcional">(se tiver)</span>
+        <input type="text" name="valaDestino" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Número">
+      </label>
+      <label>Objetivo
+        <select name="objetivo"></select>
+      </label>
+      <input type="text" name="objetivoOutro" class="campo-outro" autocomplete="off" placeholder="Escreva o objetivo" aria-label="Outro objetivo" hidden>
+    </div>
+    <div id="msg-trajeto"></div>
+    <button type="submit" id="btn-salvar-trajeto" class="principal"></button>
+    <button type="button" id="btn-apagar-trajeto" class="link perigo centro" hidden>Apagar este trajeto</button>
+    <button type="button" id="btn-voltar-trajeto" class="link centro">Voltar</button>
+  </form>
+
+  <form id="form-fim-cam" novalidate hidden>
+    <h2 class="titulo-tela">Encerrar o dia</h2>
+    <ul id="resumo-fim" class="resumo-fim"></ul>
+    <div class="dupla">
+      <label>Km inicial
+        <input type="text" name="kmIni" inputmode="decimal" autocomplete="off">
+      </label>
+      <label>Km final
+        <input type="text" name="kmFim" inputmode="decimal" autocomplete="off" placeholder="000.000">
+      </label>
+      <label>Horímetro inicial
+        <input type="text" name="hIni" inputmode="decimal" autocomplete="off" placeholder="Se tiver">
+      </label>
+      <label>Horímetro final
+        <input type="text" name="hFim" inputmode="decimal" autocomplete="off" placeholder="Se tiver">
+      </label>
+    </div>
+    <p id="conta-cam" class="conta" hidden></p>
+    <label>Observação <span class="opcional">(se precisar)</span>
+      <input type="text" name="obs" autocomplete="off">
+    </label>
+    <div id="msg-fim-cam"></div>
+    <button type="submit" id="btn-encerrar-cam" class="principal">Encerrar o dia</button>
+    <button type="button" id="btn-voltar-fim" class="link centro">Voltar para as viagens</button>
+  </form>
+
+  <section id="area-dias-cam" class="bloco">
+    <h2>Meus dias</h2>
+    <ul id="lista-dias-cam" class="lista"></ul>
+  </section>
 </section>
 
 <!-- ============ entrega (QR) ============ -->

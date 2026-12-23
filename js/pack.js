@@ -22,7 +22,7 @@
    continuam sendo lidos: celular sem rede passa semanas sem
    atualizar.
    ============================================================ */
-import { ITENS_CHECKLIST } from './config.js';
+import { itensDa } from './config.js';
 
 const BYTES_POR_QR = 400;   // mantém o QR em ~57-85 módulos: lê de primeira
 
@@ -66,14 +66,14 @@ export function empacotar(registros, checklists = []) {
 
   /* a ordem dos itens vai junto: quem recebe lê a marcação pela
      lista DO ENVIO, não pela lista que tem instalada           */
-  const itens = checklists.length ? ITENS_CHECKLIST : [];
+  const itens = [...new Set(checklists.flatMap((c) => itensDa(c.maquina)))];
   const linhasChecklist = checklists.map((c) => [
     c.id,
     dataCompacta(c.data),
     ref(c.turno),
     ref(c.operador),
     ref(c.maquina),
-    String(c.hIni),
+    String(c.hIni ?? ''),
     itens.map((i) => (c.itens && c.itens[i] === 'nc' ? '0' : '1')).join(''),
     itens.map((i, n) => [n, i])
       .filter(([, i]) => c.obsItens && String(c.obsItens[i] ?? '').trim())
@@ -166,7 +166,7 @@ function lerS2ouS3(corpo) {
       turno: termo(c[2]),
       operador: termo(c[3]),
       maquina: termo(c[4]),
-      hIni: Number(c[5]),
+      hIni: c[5] === '' ? null : Number(c[5]),
       itens: marcados,
       obsItens,
       obsGerais: termo(c[8]),

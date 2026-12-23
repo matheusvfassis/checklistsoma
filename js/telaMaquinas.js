@@ -20,24 +20,27 @@ export function ligarTelaMaquinas(escolheu) {
 }
 
 export async function pintarMaquinas() {
-  const [registros, checklists] = await Promise.all([
-    db.listarRegistros(), db.listarChecklists(),
+  const [registros, checklists, diarios] = await Promise.all([
+    db.listarRegistros(), db.listarChecklists(), db.listarDiarios(),
   ]);
   const turno = turnoAtual();
   const grade = document.querySelector('#grade-maquinas');
+  const gradeCaminhoes = document.querySelector('#grade-caminhoes');
   grade.innerHTML = '';
+  gradeCaminhoes.innerHTML = '';
 
   for (const m of MAQUINAS) {
     const liberada = !!checklistDoTurno(checklists, m.id, turno);
-    const aberto = registros.some((r) => r.aberto && r.maquina === m.id);
+    const caminhao = m.tipo === 'basculante';
+    const aberto = (caminhao ? diarios : registros).some((r) => r.aberto && r.maquina === m.id);
 
     const botao = document.createElement('button');
     botao.type = 'button';
     botao.className = 'maquina' + (aberto ? ' com-aberto' : liberada ? ' liberada' : '');
     botao.innerHTML = `<strong>${esc(m.nome)}</strong><span>${
-      aberto ? 'Turno em aberto' : liberada ? 'Checklist feito' : 'Precisa de checklist'
+      aberto ? (caminhao ? 'Dia em aberto' : 'Turno em aberto') : liberada ? 'Checklist feito' : 'Precisa de checklist'
     }</span>`;
     botao.addEventListener('click', () => aoEscolher(m.id, liberada));
-    grade.append(botao);
+    (caminhao ? gradeCaminhoes : grade).append(botao);
   }
 }

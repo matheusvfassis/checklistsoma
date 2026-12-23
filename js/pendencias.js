@@ -9,14 +9,14 @@
 
    No checklist, as pendências da máquina aparecem no topo, cada
    uma com Continua / Resolvido / Não sei. Por padrão a pergunta é
-   feita no primeiro checklist DA SEMANA de cada máquina, neste
-   aparelho (ou de novo quando entra cartão novo nela). Nos outros
-   dias a lista aparece só para leitura.
+   feita no primeiro checklist DO DIA de cada máquina, neste
+   aparelho (ou de novo quando entra cartão novo nela). Num segundo
+   checklist do mesmo dia a lista aparece só para leitura.
    "perguntar": "sempre" no pendencias.json faz perguntar em todo
    checklist.
    ============================================================ */
 import * as db from './db.js';
-import { dataLocal } from './turno.js';
+import { turnoDe } from './turno.js';
 import { ENVIO_URL } from './config.js';
 
 export const RESPOSTAS = [
@@ -39,7 +39,7 @@ function valida(o) {
   return {
     versao: o.versao.slice(0, 30),
     gerado: String(o.gerado || '').slice(0, 30),
-    perguntar: o.perguntar === 'sempre' ? 'sempre' : 'semana',
+    perguntar: o.perguntar === 'sempre' ? 'sempre' : 'dia',   // 'semana' (planilha antiga) também vira dia
     maquinas,
   };
 }
@@ -71,29 +71,22 @@ export async function listaGuardada() {
   return valida(await db.ler('pendencias'));
 }
 
-/* segunda-feira da semana de uma data AAAA-MM-DD */
-export function semanaDe(iso) {
-  const [a, m, d] = iso.split('-').map(Number);
-  const dt = new Date(a, m - 1, d);
-  dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
-  return dataLocal(dt);
-}
 
 /* o que mostrar no checklist desta máquina:
    { itens, perguntar, gerado } — itens vazio = não mostra o bloco */
 export async function pendenciasDoChecklist(maquinaId) {
   const lista = await listaGuardada();
   const itens = (lista && lista.maquinas[maquinaId]) || [];
-  if (!itens.length) return { itens: [], perguntar: false, gerado: '' };
+  if (!itens.length) return { itens: [], perguntar: false, gerado: lista ? lista.gerado : '', semLista: !lista };
   if (lista.perguntar === 'sempre') return { itens, perguntar: true, gerado: lista.gerado, versao: lista.versao };
   const ultima = await db.ler('pendResp:' + maquinaId);
   /* cartão arquivado some da lista sem perguntar de novo; cartão
-     que ainda não foi respondido nesta semana reabre a pergunta  */
-  const respondida = ultima && Array.isArray(ultima.cartoes) && ultima.semana === semanaDe(dataLocal())
+     que ainda não foi respondido hoje reabre a pergunta          */
+  const respondida = ultima && Array.isArray(ultima.cartoes) && ultima.dia === turnoDe().dia
     && itens.every((p) => ultima.cartoes.includes(p.c));
   return { itens, perguntar: !respondida, gerado: lista.gerado, versao: lista.versao };
 }
 
 export async function marcarRespondida(maquinaId, cartoes) {
-  await db.guardar('pendResp:' + maquinaId, { cartoes, semana: semanaDe(dataLocal()) });
+  await db.guardar('pendResp:' + maquinaId, { cartoes, dia: turnoDe().dia });
 }

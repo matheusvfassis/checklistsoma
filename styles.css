@@ -183,6 +183,7 @@ select:disabled { background-color: var(--fundo); color: var(--tinta-fraca); }
 .item-pendencia { border-left: 5px solid var(--aviso); }
 .item-pendencia.so-leitura { padding: 8px 12px; }
 .item-pendencia.so-leitura .nome { margin-bottom: 0; font-weight: 500; }
+#tela-checklist { overflow-anchor: none; }  /* a tela acerta a rolagem sozinha */
 .pend-intro { margin: 0 0 10px; font-size: 15px; color: var(--tinta-fraca); }
 .pend-depois {
   margin: 18px 0 4px; padding: 14px 16px;

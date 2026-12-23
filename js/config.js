@@ -10,7 +10,7 @@ export const VERSAO_CONFIG = 1;
 
 /* número mostrado na tela, para saber se o aparelho já atualizou.
    Tem de ser o mesmo do CACHE em sw.js                          */
-export const VERSAO_APP = 13;
+export const VERSAO_APP = 14;
 
 /* Máquinas (11).
    `planilha` é o texto que sai NA COLUNA "Máquina" do Excel.

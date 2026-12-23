@@ -31,13 +31,27 @@ let maquinaId = null;
 let aoSair = null;
 /* pendências da máquina aberta: { itens, perguntar, versao, gerado } */
 let pend = { itens: [], perguntar: false };
+/* muda a cada checklist aberto ou salvo: lista que chega atrasada
+   só entra no checklist que a pediu                             */
+let abertura = 0;
+let buscando = false;
 
 /* ---------- pendências da manutenção, no topo ---------- */
 function montarPendencias() {
   const alvo = $('#pendencias-checklist');
   alvo.innerHTML = '';
-  alvo.hidden = !pend.itens.length;
-  if (!pend.itens.length) return;
+  alvo.hidden = false;
+  if (!pend.itens.length) {
+    /* vazio precisa dizer por quê: sem pendência é diferente de
+       lista que ainda não chegou                                */
+    const p = document.createElement('p');
+    p.className = 'pend-intro pend-vazia';
+    p.textContent = buscando ? 'Buscando as pendências da manutenção…'
+      : pend.semLista ? 'A lista de pendências da manutenção ainda não chegou neste celular. Pode fazer o checklist normalmente.'
+        : `Nenhuma pendência da manutenção para esta máquina${pend.gerado ? ` (lista de ${pend.gerado})` : ''}.`;
+    alvo.append(p);
+    return;
+  }
 
   const titulo = document.createElement('h3');
   titulo.className = 'secao-checklist';
@@ -48,7 +62,7 @@ function montarPendencias() {
   intro.className = 'pend-intro';
   intro.textContent = pend.perguntar
     ? 'Problemas já registrados na manutenção. Olhe a máquina e responda cada um.'
-    : 'Já conferidas nesta semana. Se alguma mudou, escreva em Observações gerais.';
+    : 'Já conferidas hoje. Se alguma mudou, escreva em Observações gerais.';
   alvo.append(intro);
 
   pend.itens.forEach((p, n) => {
@@ -75,6 +89,29 @@ function montarPendencias() {
   txt.append('Abaixo, o checklist de sempre: aponte só o que for ', forte, '.');
   depois.append(seta, txt);
   alvo.append(depois);
+}
+
+/* a lista nova chegou com o checklist aberto: entra na hora, sem
+   perder resposta já marcada nem fazer a tela pular             */
+async function receberLista(id, vez) {
+  const nova = await pendenciasDoChecklist(id);
+  if (vez !== abertura) return;
+  buscando = false;
+  const chave = (p) => JSON.stringify([p.perguntar, p.itens]);
+  if (nova.itens.length && chave(nova) === chave(pend)) { pend = nova; return; }
+
+  const marcadas = new Map(coletarPendencias().filter((p) => p.r).map((p) => [p.c, p.r]));
+  const itens = $('#itens-checklist');
+  const antes = itens.getBoundingClientRect().top;
+  pend = nova;
+  montarPendencias();
+  for (const div of document.querySelectorAll('#pendencias-checklist .item-pendencia')) {
+    const campo = div.querySelector(`input[value=${marcadas.get(div.dataset.cartao) || 'x'}]`);
+    if (campo) campo.checked = true;
+  }
+  atualizarProgresso();
+  /* já passou das pendências: mantém no lugar o item que está vendo */
+  if (antes < 0) window.scrollBy(0, itens.getBoundingClientRect().top - antes);
 }
 
 function coletarPendencias() {
@@ -213,6 +250,7 @@ async function salvar(ev) {
     return;
   }
 
+  abertura++;
   await db.salvarChecklist(checklist);
   await db.guardar('ultimoOperador', checklist.operador);
   if (respostas.length) await marcarRespondida(maquinaId, respostas.map((p) => p.c));
@@ -223,7 +261,7 @@ async function salvar(ev) {
 export function ligarTelaChecklist(sair) {
   aoSair = sair;
   form.addEventListener('submit', salvar);
-  $('#btn-voltar-checklist').addEventListener('click', () => aoSair(null));
+  $('#btn-voltar-checklist').addEventListener('click', () => { abertura++; aoSair(null); });
 }
 
 export async function abrirChecklist(id) {
@@ -236,11 +274,14 @@ export async function abrirChecklist(id) {
   $('#checklist-quem').textContent = caminhao ? 'Motorista' : 'Operador';
   $('#btn-salvar-checklist').textContent = caminhao ? 'Salvar e liberar o caminhão' : 'Salvar e liberar a máquina';
   $('#mensagens-checklist').innerHTML = '';
-  /* mostra a lista guardada na hora; se houver rede, a nova vale
-     no próximo checklist (ninguém espera download no campo)    */
+  /* mostra a lista guardada na hora, sem ninguém esperar download;
+     se houver rede, a nova entra assim que chegar              */
+  const vez = ++abertura;
   pend = await pendenciasDoChecklist(id);
+  if (vez !== abertura) return;
+  buscando = navigator.onLine !== false;
   montarPendencias();
-  atualizarPendencias();
+  atualizarPendencias().catch(() => {}).then(() => receberLista(id, vez));
   atualizarProgresso();
   $('#checklist-maquina').textContent = nomeMaquina(id);
 

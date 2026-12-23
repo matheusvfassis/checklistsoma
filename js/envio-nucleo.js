@@ -121,7 +121,7 @@
 
   /* devolve { estado, enviados, faltam }
      estado: 'desligado' | 'ok' | 'rede' | 'codigo' | 'servidor' */
-  async function enviar({ testar = false } = {}) {
+  async function enviarAgora({ testar = false } = {}) {
     const cfg = await ler('envioCfg');
     if (!cfg || !cfg.url || !cfg.codigo) return { estado: 'desligado', enviados: 0, faltam: 0 };
     let enviados = 0;
@@ -147,9 +147,18 @@
     }
     const f = await fila();
     const faltam = f.checklists.length + f.registros.length;
-    await guardar('envioEstado', { estado, em: new Date().toISOString() });
+    const em = new Date().toISOString();
+    await guardar('envioEstado', { estado, em });
+    if (estado === 'ok' && (enviados || testar)) await guardar('envioConfirmado', em);
     return { estado, enviados, faltam };
   }
+
+  /* a tela e o service worker podem querer enviar no mesmo instante:
+     um espera o outro. Sem isso, a falha de um cobria o sucesso do
+     outro no aviso. Celular antigo sem essa trava envia direto.   */
+  const enviar = (opcoes) => (raiz.navigator && raiz.navigator.locks
+    ? raiz.navigator.locks.request('envio-soma', () => enviarAgora(opcoes))
+    : enviarAgora(opcoes));
 
   raiz.EnvioSoma = { enviar, fila };
 })(self);

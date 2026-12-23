@@ -3,8 +3,9 @@
    plano. Quem está no campo nunca espera por rede.            */
 
 /* troque o número quando mudar formulário ou formato de dados:
-   força cada celular a descartar a versão antiga do cache      */
-const CACHE = 'controle-operacao-v10';
+   força cada celular a descartar a versão antiga do cache.
+   Troque junto o VERSAO_APP em js/config.js                    */
+const CACHE = 'controle-operacao-v12';
 
 const ARQUIVOS = [
   './',

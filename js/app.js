@@ -13,7 +13,7 @@ import { ligarEntrega, abrirEntrega } from './entrega.js';
 import { iniciarSupervisora, pararTudo } from './supervisora.js';
 import { atualizarPendencias } from './pendencias.js';
 import { iniciarEnvio, sincronizar } from './envio.js';
-import { ehBasculante } from './config.js';
+import { ehBasculante, VERSAO_APP } from './config.js';
 import { ligarCaminhao, abrirCaminhao, diarioAberto, recarregarDias } from './caminhao.js';
 
 const $ = (s) => document.querySelector(s);
@@ -149,6 +149,8 @@ async function entrarComo(perfil, guardando = true) {
 }
 
 async function iniciar() {
+  for (const el of document.querySelectorAll('.versao')) el.textContent = `Versão ${VERSAO_APP}`;
+
   /* lista de pendências da manutenção: baixa em segundo plano */
   atualizarPendencias();
 

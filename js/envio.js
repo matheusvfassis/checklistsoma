@@ -58,8 +58,8 @@ const hora = (iso) => new Date(iso).toLocaleString('pt-BR',
 async function pintar(enviando = false) {
   const caixa = $('#envio');
   if (!ligado()) { caixa.hidden = true; return; }
-  const [cfg, est, f, perfil] = await Promise.all([
-    db.ler('envioCfg'), db.ler('envioEstado'), self.EnvioSoma.fila(), db.ler('perfil'),
+  const [cfg, est, f, perfil, confirmado] = await Promise.all([
+    db.ler('envioCfg'), db.ler('envioEstado'), self.EnvioSoma.fila(), db.ler('perfil'), db.ler('envioConfirmado'),
   ]);
   /* antes de escolher o perfil não há o que mostrar */
   if (!perfil) { caixa.hidden = true; return; }
@@ -80,6 +80,10 @@ async function pintar(enviando = false) {
     texto = est && est.estado === 'servidor' && navigator.onLine
       ? `${itens} esperando: a planilha não respondeu. O app tenta de novo sozinho.`
       : `${itens} esperando internet. Está guardado no celular.`;
+  } else if (est && est.estado !== 'ok' && confirmado) {
+    /* fila vazia = a planilha confirmou tudo; a falha foi numa
+       tentativa que já não tinha nada para mandar              */
+    texto = `Tudo enviado · ${hora(confirmado)}`;
   } else if (est && est.estado !== 'ok') {
     /* fila vazia, mas a planilha nunca confirmou o código */
     classe = 'aviso'; semConfirmar = true;
@@ -124,6 +128,7 @@ async function ativar(codigo) {
   if (!limpo) return;
   await db.guardar('envioCfg', { url: ENVIO_URL, codigo: limpo });
   await db.guardar('envioEstado', null);
+  await db.guardar('envioConfirmado', null);   // código novo: precisa confirmar de novo
   await sincronizar({ testar: true });
 }
 

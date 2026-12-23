@@ -59,6 +59,7 @@ main { padding: 16px; max-width: 760px; margin: 0 auto; }
 h2 { font-size: 16px; margin: 0 0 10px; }
 .intro { margin: 0 0 18px; color: var(--tinta-fraca); }
 .rodape { color: var(--tinta-fraca); font-size: 14px; margin: 12px 0 0; }
+.versao { color: var(--tinta-fraca); font-size: 13px; margin: 20px 0 0; text-align: center; }
 .opcional { color: var(--tinta-fraca); font-weight: 400; }
 
 /* ---------- formulário ---------- */

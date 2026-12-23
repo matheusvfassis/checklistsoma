@@ -87,7 +87,7 @@ async function pintar(enviando = false) {
   } else if (est && est.estado !== 'ok') {
     /* fila vazia, mas a planilha nunca confirmou o código */
     classe = 'aviso'; semConfirmar = true;
-    texto = 'Ativação ainda não confirmada: a planilha não respondeu.';
+    texto = 'A planilha não respondeu. O app tenta de novo sozinho.';
   } else {
     texto = est && est.estado === 'ok' ? `Tudo enviado · ${hora(est.em)}` : 'Nada para enviar.';
   }
@@ -107,6 +107,12 @@ export async function sincronizar({ testar = false } = {}) {
     try {
       const n = await prepararLinhas();
       if (n) await agendar();
+      /* fila vazia com falha antiga gravada: sem novo teste, o aviso
+         amarelo ficaria na tela até o próximo lançamento            */
+      if (!n && !testar) {
+        const [est, confirmado] = await Promise.all([db.ler('envioEstado'), db.ler('envioConfirmado')]);
+        testar = !!est && (est.estado === 'rede' || est.estado === 'servidor') && !confirmado;
+      }
       if (navigator.onLine !== false && (n || testar)) {
         await pintar(true);
         r = await self.EnvioSoma.enviar({ testar });

@@ -13,8 +13,8 @@
 import './envio-nucleo.js';
 import * as db from './db.js';
 import { ENVIO_URL, ENVIO_CODIGO } from './config.js';
-import { COLUNAS, COLUNAS_VIAGEM, COLUNAS_DIARIO, colunasChecklistDe, paraPlanilha, paraPlanilhaChecklist,
-  viagensParaPlanilha, diarioParaPlanilha } from './planilha.js';
+import { COLUNAS, COLUNAS_VIAGEM, colunasChecklistDe, paraPlanilha, paraPlanilhaChecklist,
+  viagensParaPlanilha } from './planilha.js';
 
 const $ = (s) => document.querySelector(s);
 const ligado = () => /^https:\/\/script\.google\.com\//.test(ENVIO_URL);
@@ -33,7 +33,7 @@ async function prepararLinhas() {
       if (!r.linhas) {
         await db.salvarRegistro({ ...r, linhas: {
           viagens: viagensParaPlanilha(r).map((v, n) => ({ id: r.id + 't' + n, linha: montar(COLUNAS_VIAGEM, v) })),
-          caminhoes: [{ id: r.id, linha: montar(COLUNAS_DIARIO, diarioParaPlanilha(r)) }],
+          caminhoes: [],   // aba antiga (v9): o km agora vai na Movimentação
         } });
       }
     } else if (!r.linha) await db.salvarRegistro({ ...r, linha: montar(COLUNAS, paraPlanilha([r])[0]) });

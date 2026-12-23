@@ -111,35 +111,35 @@ export const COLUNAS_VIAGEM = [
   { titulo: 'Motorista',           campo: 'motorista' },
   { titulo: 'Vala origem',         campo: 'valaOrigem' },
   { titulo: 'Vala destino',        campo: 'valaDestino' },
-];
-export const COLUNAS_DIARIO = [
-  { titulo: 'Data',              campo: 'data' },
-  { titulo: 'Motorista',         campo: 'motorista' },
-  { titulo: 'Caminhão',          campo: 'frota' },
-  { titulo: 'Km inicial',        campo: 'kmIni' },
-  { titulo: 'Km final',          campo: 'kmFim' },
-  { titulo: 'Km rodado',         campo: 'km' },
-  { titulo: 'H inicial',         campo: 'hIni' },
-  { titulo: 'H final',           campo: 'hFim' },
-  { titulo: 'Horas trabalhadas', campo: 'horas' },
-  { titulo: 'Viagens',           campo: 'viagens' },
-  { titulo: 'Observação',        campo: 'obs' },
+  /* do dia inteiro: só na primeira linha do dia, para a soma da
+     coluna sair certa                                           */
+  { titulo: 'Km inicial',          campo: 'kmIni' },
+  { titulo: 'Km final',            campo: 'kmFim' },
+  { titulo: 'Km rodado',           campo: 'km' },
+  { titulo: 'H inicial',           campo: 'hIni' },
+  { titulo: 'H final',             campo: 'hFim' },
+  { titulo: 'Horas trabalhadas',   campo: 'horas' },
+  { titulo: 'Observação',          campo: 'obs' },
 ];
 export const placaDe = (id) => (MAQUINAS.find((m) => m.id === id) || {}).placa || rotuloMaquina(id);
 export const viagensDe = (d) => d.trajetos.reduce((s, t) => s + t.n, 0);
 /* horas do caminhão: null quando falta uma das leituras */
 export const horasDiario = (d) => (Number.isFinite(d.hIni) && Number.isFinite(d.hFim) ? horasDe(d) : null);
 export const kmDe = (d) => Math.round((d.kmFim - d.kmIni) * 10) / 10;
-export const viagensParaPlanilha = (d) => d.trajetos.filter((t) => t.n > 0).map((t) => ({
-  placa: placaDe(d.maquina), data: d.data, material: t.material, origem: t.origem, destino: t.destino,
-  objetivo: t.objetivo, viagens: t.n, frota: nomeMaquina(d.maquina), motorista: d.operador,
-  valaOrigem: t.valaOrigem || '', valaDestino: t.valaDestino || '',
-}));
-export const diarioParaPlanilha = (d) => ({
-  data: d.data, motorista: d.operador, frota: nomeMaquina(d.maquina), kmIni: d.kmIni, kmFim: d.kmFim, km: kmDe(d),
-  hIni: d.hIni, hFim: d.hFim, horas: horasDiario(d), viagens: viagensDe(d), obs: d.obs || '',
-});
-
+export function viagensParaPlanilha(d) {
+  const feitos = d.trajetos.filter((t) => t.n > 0);
+  /* dia sem viagem ainda leva uma linha, para não perder o km */
+  const linhas = feitos.length ? feitos : [{ material: 'Sem viagem', origem: '', destino: '', objetivo: '', n: 0 }];
+  return linhas.map((t, i) => ({
+    placa: placaDe(d.maquina), data: d.data, material: t.material, origem: t.origem, destino: t.destino,
+    objetivo: t.objetivo, viagens: t.n, frota: nomeMaquina(d.maquina), motorista: d.operador,
+    valaOrigem: t.valaOrigem || '', valaDestino: t.valaDestino || '',
+    ...(i === 0 ? {
+      kmIni: d.kmIni, kmFim: d.kmFim, km: kmDe(d),
+      hIni: d.hIni, hFim: d.hFim, horas: horasDiario(d), obs: d.obs || '',
+    } : {}),
+  }));
+}
 const ROTULO_PEND = { c: 'Continua', r: 'Resolvido', n: 'Não sei' };
 export const textoPendencias = (c) => (c.pend || [])
   .filter((p) => ROTULO_PEND[p.r])

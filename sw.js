@@ -4,7 +4,7 @@
 
 /* troque o número quando mudar formulário ou formato de dados:
    força cada celular a descartar a versão antiga do cache      */
-const CACHE = 'controle-operacao-v9';
+const CACHE = 'controle-operacao-v10';
 
 const ARQUIVOS = [
   './',
